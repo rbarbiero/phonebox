@@ -1,19 +1,27 @@
-import { h, bridge, haptic, toast, t, tp, tpv, en, LOCALE, PANEL_HEADERS } from '../main.js';
+import { h, bridge, haptic, toast, t, tp, tpv, en, LOCALE, PANEL_HEADERS, PREVIEW, store } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
 // ---------------------------------------------------------------- this device's apps
 // The native bridge supplies launchable apps and WebViewAssetLoader serves their cached icons
 // (see PhoneApps.kt), so this widget does not depend on the agent or a network connection.
-// The list stays on the phone: it is never sent to the agent, logged or stored by the page.
+// The list stays on the phone: it is never sent to the agent or logged; an optional per-widget
+// selection of chosen apps is kept only in this device's localStorage.
 const ICON_BASE = '/phoneicons/';
 
 /** Search text without case or accents: "É" finds "e", "ı" and "İ" find "i". */
 export const foldName = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
 
+const selectionKey = (page, w) => {
+  if (PREVIEW) return null;
+  const pid = page && page.id != null ? String(page.id) : '';
+  const wid = w && w.id != null ? String(w.id) : (w ? `${w.x ?? 0},${w.y ?? 0}` : '');
+  return `pb-phoneapps-only:${encodeURIComponent(pid)}:${encodeURIComponent(wid)}`;
+};
+
 W.phoneapps = {
   needs: ['tick'],
-  create(box, { o }) {
+  create(box, { o, page, w }) {
     box.classList.add('w-apps');
     const confirm = o.confirm === true; // A launcher opens on one tap unless confirmation is enabled.
     const sortLocale = LOCALE || undefined;
@@ -21,20 +29,56 @@ W.phoneapps = {
     // in the order they are given, so a small launcher of chosen apps keeps the order the user wrote.
     const only = String(o.only || '').split(',').map((s) => foldName(s.trim())).filter(Boolean);
     const rank = (a) => only.findIndex((part) => foldName(a.name).includes(part));
-    // null: not read yet (or the phone is still reading the list); [] : no launcher apps
-    let apps = null, raw = '', q = '', busy = null, armed = null, armTimer = 0, destroyed = false, shown = '';
+    const byName = (x, y) => x.name.localeCompare(y.name, sortLocale, { sensitivity: 'base', numeric: true });
+    const storeKey = selectionKey(page, w);
+    const readSaved = () => {
+      if (!storeKey) return null;
+      const v = store.get(storeKey, null);
+      if (v === '*') return '*';
+      if (Array.isArray(v)) {
+        const ids = [...new Set(v.filter((id) => typeof id === 'string' && id))];
+        return ids.length ? ids : null;
+      }
+      return null;
+    };
+    const writeSaved = (val) => {
+      if (!storeKey) return;
+      if (val == null) {
+        try { localStorage.removeItem(storeKey); } catch (_) {}
+      } else {
+        store.set(storeKey, val);
+      }
+    };
+
+    // allApps: full list from the device (null until ready); apps: currently displayed list (filtered or all when editing)
+    let allApps = null, apps = null, selected = readSaved(), editing = false;
+    let picked = new Set(), editPinned = new Set();
+    let raw = '', q = '', busy = null, armed = null, armTimer = 0, destroyed = false, shown = '';
     // id -> { key, el, img, name, fold }: tiles are built once per app and reused, so a search, a tap or a refresh with
     // the same apps changes classes and order only and does not fetch the icons again
     const tiles = new Map();
 
+    const titleText = h('span', 'ap-title-text', o.title || en('Apps'));
     const count = h('span', 'ap-count');
-    const head = h('div', 'w-title', o.title || en('Apps'), count);
+    const editBtn = h('button', 'ap-edit-btn', t('phoneapps.edit'));
+    editBtn.type = 'button';
+    editBtn.hidden = true;
+    editBtn.setAttribute('aria-pressed', 'false');
+    const head = h('div', 'w-title', titleText, count, editBtn);
+
+    const editInfo = h('span', 'ap-edit-info');
+    const resetBtn = h('button', 'ap-reset-btn', t('phoneapps.showAll'));
+    resetBtn.type = 'button';
+    const editBar = h('div', 'ap-editbar', editInfo, resetBtn);
+    editBar.hidden = true;
+
     const search = h('input', 'ap-search');
     search.type = 'search';
     search.placeholder = tp('Search apps');
     search.setAttribute('aria-label', tp('Search apps'));
     search.autocomplete = 'off';
     search.spellcheck = false;
+    search.hidden = o.search === false;
     search.addEventListener('input', () => {
       q = foldName(search.value.trim());
       box.classList.toggle('has-query', !!q); // a short tile keeps the search box while it filters (style.css)
@@ -43,7 +87,7 @@ W.phoneapps = {
     const grid = h('div', 'ap-grid');
     const empty = h('div', 'empty');
     empty.hidden = true;
-    box.append(head, ...(o.search === false ? [] : [search]), grid, empty);
+    box.append(head, editBar, search, grid, empty);
 
     // An icon is fetched when its tile first scrolls into view: a phone with hundreds of apps loads a screenful at first.
     const seen = typeof IntersectionObserver === 'function'
@@ -84,17 +128,93 @@ W.phoneapps = {
       mark();
     };
 
+    const updateEditUI = () => {
+      box.classList.toggle('is-editing', editing);
+      box.classList.toggle('has-picked', editing && picked.size > 0);
+      editBtn.classList.toggle('on', editing);
+      editBtn.textContent = editing ? t('phoneapps.done') : t('phoneapps.edit');
+      editBtn.setAttribute('aria-pressed', editing ? 'true' : 'false');
+      editBar.hidden = !editing;
+      search.hidden = !editing && o.search === false;
+      if (editing) {
+        editInfo.textContent = picked.size ? t('phoneapps.selected', { n: picked.size }) : t('phoneapps.pickHint');
+        resetBtn.hidden = picked.size === 0;
+      }
+    };
+
+    const computeApps = () => {
+      if (!allApps) return null;
+      if (editing) {
+        return [...allApps].sort((x, y) => (editPinned.has(x.id) ? 0 : 1) - (editPinned.has(y.id) ? 0 : 1) || byName(x, y));
+      }
+      if (Array.isArray(selected) && selected.length) {
+        const allow = new Set(selected);
+        return allApps.filter((a) => allow.has(a.id)).sort(byName);
+      }
+      if (selected !== '*' && only.length) {
+        return allApps.filter((a) => rank(a) >= 0).sort((x, y) => rank(x) - rank(y) || byName(x, y));
+      }
+      return [...allApps].sort(byName);
+    };
+
+    const setEditing = (next) => {
+      if (editing === next) return;
+      haptic();
+      disarm();
+      editing = next;
+      if (editing) {
+        if (Array.isArray(selected)) picked = new Set(selected);
+        else if (selected !== '*' && only.length && allApps) picked = new Set(allApps.filter((a) => rank(a) >= 0).map((a) => a.id));
+        else picked = new Set();
+        editPinned = new Set(picked);
+      } else {
+        editPinned = new Set();
+      }
+      if (q) {
+        q = '';
+        search.value = '';
+        box.classList.remove('has-query');
+      }
+      updateEditUI();
+      apps = computeApps();
+      if (apps) build();
+      render();
+    };
+
+    editBtn.addEventListener('click', () => setEditing(!editing));
+    resetBtn.addEventListener('click', () => {
+      haptic();
+      picked.clear();
+      selected = only.length ? '*' : null;
+      writeSaved(selected);
+      updateEditUI();
+      mark();
+    });
+
     const tile = (a) => {
+      const check = h('span', 'ap-check');
+      check.setAttribute('aria-hidden', 'true');
       const img = h('img', 'ap-ico');
       img.alt = '';
       img.decoding = 'async';
       const name = h('span', 'ap-name', a.name);
-      const el = h('button', 'ap-tile', img, name);
+      const el = h('button', 'ap-tile', check, img, name);
+      el.type = 'button';
       el.title = a.name;
       const entry = { id: a.id, name: a.name, version: a.iconVersion == null ? '' : String(a.iconVersion), img, el, label: name,
         fold: foldName(a.name), key: JSON.stringify([a.name, a.iconVersion ?? '']), icon: false };
       el.pbTile = entry;
       el.addEventListener('click', () => {
+        if (editing) {
+          haptic();
+          if (picked.has(a.id)) picked.delete(a.id);
+          else picked.add(a.id);
+          selected = picked.size ? [...picked] : (only.length ? '*' : null);
+          writeSaved(selected);
+          updateEditUI();
+          mark();
+          return;
+        }
         if (!confirm || armed === a.id) { clearTimeout(armTimer); armed = null; open(a); return; }
         haptic();
         armed = a.id;
@@ -105,12 +225,16 @@ W.phoneapps = {
       return entry;
     };
 
-    // Armed and busy are shown on the tiles in place, so the focused tile keeps its focus for the second tap or Enter.
+    // Armed, busy and edit selection are shown on the tiles in place, so the focused tile keeps its focus.
     const mark = () => {
       for (const e of tiles.values()) {
-        const isArmed = armed === e.id;
+        const isArmed = !editing && armed === e.id;
+        const isPicked = editing && picked.has(e.id);
         e.el.classList.toggle('armed', isArmed);
-        e.el.classList.toggle('busy', busy === e.id);
+        e.el.classList.toggle('busy', !editing && busy === e.id);
+        e.el.classList.toggle('is-picked', isPicked);
+        if (editing) e.el.setAttribute('aria-pressed', isPicked ? 'true' : 'false');
+        else e.el.removeAttribute('aria-pressed');
         e.label.textContent = isArmed ? tp('Tap again to open') : e.name;
       }
     };
@@ -122,14 +246,13 @@ W.phoneapps = {
       if (!available()) return true;
       try {
         const text = bridge.phoneApps();
-        if (text === raw) return apps !== null;
+        if (text === raw) return allApps !== null;
         raw = text;
         const list = JSON.parse(text || 'null');
         if (!Array.isArray(list)) return false; // still reading; a "phoneapps" event follows
-        apps = list.filter((a) => a && typeof a.id === 'string' && a.id)
-          .map((a) => ({ id: a.id, name: String(a.name || a.id), iconVersion: a.iconVersion }))
-          .filter((a) => !only.length || rank(a) >= 0)
-          .sort((x, y) => (only.length ? rank(x) - rank(y) : 0) || x.name.localeCompare(y.name, sortLocale, { sensitivity: 'base', numeric: true }));
+        allApps = list.filter((a) => a && typeof a.id === 'string' && a.id)
+          .map((a) => ({ id: a.id, name: String(a.name || a.id), iconVersion: a.iconVersion }));
+        apps = computeApps();
         build();
         return true;
       } catch (_) {
@@ -167,6 +290,9 @@ W.phoneapps = {
     };
 
     const render = () => {
+      const canEdit = available() && !PREVIEW && Array.isArray(allApps) && allApps.length > 0;
+      editBtn.hidden = !canEdit;
+      if (!canEdit && editing) { setEditing(false); return; }
       if (!available()) {
         count.textContent = '';
         // No bridge at all: a browser. A bridge without the two calls: an app from before this widget.
@@ -174,7 +300,8 @@ W.phoneapps = {
       }
       if (!apps) { count.textContent = ''; return message(tp('Loading…')); }
       if (!apps.length) { count.textContent = ''; return message(tp('No apps found')); }
-      const state = JSON.stringify([raw.length, q]);
+      const selKey = Array.isArray(selected) ? selected.join(',') : selected;
+      const state = JSON.stringify([raw.length, q, editing, selKey]);
       if (state === shown) return;
       shown = state;
       let n = 0;

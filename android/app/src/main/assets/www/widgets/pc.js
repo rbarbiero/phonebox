@@ -2202,20 +2202,108 @@ W.docker = {
 // The phone only sends the app's id; the agent opens apps from its own scan.
 W.apps = {
   needs: ['tick'],
-  create(box, { o }) {
+  create(box, { o, page, w }) {
     const pinned = String(o.pinned || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     const confirm = o.confirm !== false; // first tap selects, a second tap within a few seconds opens
+    const storeKey = PREVIEW ? null
+      : `pb-apps-only:${encodeURIComponent(page && page.id != null ? String(page.id) : '')}:${encodeURIComponent(w && w.id != null ? String(w.id) : (w ? `${w.x ?? 0},${w.y ?? 0}` : ''))}`;
+    const readSaved = () => {
+      if (!storeKey) return null;
+      const v = store.get(storeKey, null);
+      if (!Array.isArray(v)) return null;
+      const ids = [...new Set(v.filter((id) => typeof id === 'string' && id))];
+      return ids.length ? ids : null;
+    };
+    const writeSaved = (val) => {
+      if (!storeKey) return;
+      if (!val || !val.length) {
+        try { localStorage.removeItem(storeKey); } catch (_) {}
+      } else {
+        store.set(storeKey, val);
+      }
+    };
+
     let data = null, q = '', busy = null, armed = null, armTimer = 0, lastKey = '';
+    let selected = readSaved(), editing = false, picked = new Set(), editPinned = new Set();
     const disarm = () => { clearTimeout(armTimer); if (armed) { armed = null; render(true); } };
-    const head = h('div', 'w-title', o.title || en('Apps'), h('span', 'ap-count'));
+
+    const titleText = h('span', 'ap-title-text', o.title || en('Apps'));
+    const count = h('span', 'ap-count');
+    const editBtn = h('button', 'ap-edit-btn', t('phoneapps.edit'));
+    editBtn.type = 'button';
+    editBtn.hidden = true;
+    editBtn.setAttribute('aria-pressed', 'false');
+    const head = h('div', 'w-title', titleText, count, editBtn);
+
+    const editInfo = h('span', 'ap-edit-info');
+    const resetBtn = h('button', 'ap-reset-btn', t('phoneapps.showAll'));
+    resetBtn.type = 'button';
+    const editBar = h('div', 'ap-editbar', editInfo, resetBtn);
+    editBar.hidden = true;
+
     const search = h('input', 'ap-search');
     search.type = 'search';
     search.placeholder = tp('Search apps');
+    search.setAttribute('aria-label', tp('Search apps'));
     search.autocomplete = 'off';
     search.spellcheck = false;
+    search.hidden = o.search === false;
     search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); render(true); });
     const grid = h('div', 'ap-grid');
-    box.append(head, ...(o.search === false ? [] : [search]), grid);
+    box.append(head, editBar, search, grid);
+
+    const updateEditUI = () => {
+      box.classList.toggle('is-editing', editing);
+      box.classList.toggle('has-picked', editing && picked.size > 0);
+      editBtn.classList.toggle('on', editing);
+      editBtn.textContent = editing ? t('phoneapps.done') : t('phoneapps.edit');
+      editBtn.setAttribute('aria-pressed', editing ? 'true' : 'false');
+      editBar.hidden = !editing;
+      search.hidden = !editing && o.search === false;
+      if (editing) {
+        editInfo.textContent = picked.size ? t('phoneapps.selected', { n: picked.size }) : t('phoneapps.pickHint');
+        resetBtn.hidden = picked.size === 0;
+      }
+    };
+
+    const syncPickedTiles = () => {
+      for (const btn of grid.querySelectorAll('.ap-tile')) {
+        const isPicked = editing && picked.has(btn.dataset.appId);
+        btn.classList.toggle('is-picked', isPicked);
+        if (editing) btn.setAttribute('aria-pressed', isPicked ? 'true' : 'false');
+        else btn.removeAttribute('aria-pressed');
+      }
+    };
+
+    const setEditing = (next) => {
+      if (editing === next) return;
+      haptic();
+      clearTimeout(armTimer);
+      armed = null;
+      editing = next;
+      if (editing) {
+        picked = new Set(selected || []);
+        editPinned = new Set(picked);
+      } else {
+        editPinned = new Set();
+      }
+      if (q) {
+        q = '';
+        search.value = '';
+      }
+      updateEditUI();
+      render(true);
+    };
+
+    editBtn.addEventListener('click', () => setEditing(!editing));
+    resetBtn.addEventListener('click', () => {
+      haptic();
+      picked.clear();
+      selected = null;
+      writeSaved(null);
+      updateEditUI();
+      syncPickedTiles();
+    });
 
     const load = async () => { try { data = await api('/apps', 'GET', 10_000); } catch (_) { return false; } };
     const open = async (a) => {
@@ -2231,6 +2319,8 @@ W.apps = {
     };
     const rank = (a) => { const i = pinned.indexOf(a.name.toLowerCase()); return i < 0 ? pinned.length : i; };
     const tile = (a) => {
+      const check = h('span', 'ap-check');
+      check.setAttribute('aria-hidden', 'true');
       const img = h('img', 'ap-ico');
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -2249,11 +2339,25 @@ W.apps = {
           again.src = src + '&retry=1';
         }, 15_000);
       }, { once: true });
-      const isArmed = armed === a.id;
-      const t = h('button', 'ap-tile' + (busy === a.id ? ' busy' : '') + (isArmed ? ' armed' : ''), img,
+      const isArmed = !editing && armed === a.id;
+      const isPicked = editing && picked.has(a.id);
+      const btn = h('button', 'ap-tile' + (!editing && busy === a.id ? ' busy' : '') + (isArmed ? ' armed' : '') + (isPicked ? ' is-picked' : ''), check, img,
         h('span', 'ap-name', isArmed ? tp('Tap again to open') : a.name));
-      t.title = a.name;
-      t.addEventListener('click', () => {
+      btn.type = 'button';
+      btn.dataset.appId = a.id;
+      btn.title = a.name;
+      if (editing) btn.setAttribute('aria-pressed', isPicked ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        if (editing) {
+          haptic();
+          if (picked.has(a.id)) picked.delete(a.id);
+          else picked.add(a.id);
+          selected = picked.size ? [...picked] : null;
+          writeSaved(selected);
+          updateEditUI();
+          syncPickedTiles();
+          return;
+        }
         if (!confirm || armed === a.id) { clearTimeout(armTimer); armed = null; open(a); return; }
         haptic();
         armed = a.id;
@@ -2261,16 +2365,21 @@ W.apps = {
         armTimer = setTimeout(disarm, 4000);
         render(true);
       });
-      return t;
+      return btn;
     };
     const render = (force = false) => {
       const all = data?.apps || [];
-      const items = all.filter((a) => !q || a.name.toLowerCase().includes(q))
-        .sort((x, y) => rank(x) - rank(y) || x.name.localeCompare(y.name));
-      const key = JSON.stringify([items.map((a) => [a.id, a.name]), busy, armed, data?.supported, data?.canOpen]);
+      const canEdit = !PREVIEW && !!data?.supported && all.length > 0;
+      editBtn.hidden = !canEdit;
+      if (!canEdit && editing) { setEditing(false); return; }
+      const allow = !editing && selected && selected.length ? new Set(selected) : null;
+      const base = allow ? all.filter((a) => allow.has(a.id)) : all;
+      const items = base.filter((a) => !q || a.name.toLowerCase().includes(q))
+        .sort((x, y) => (editing ? (editPinned.has(x.id) ? 0 : 1) - (editPinned.has(y.id) ? 0 : 1) : rank(x) - rank(y)) || x.name.localeCompare(y.name));
+      const key = JSON.stringify([items.map((a) => [a.id, a.name]), editing, editing ? '' : (selected || ''), busy, armed, data?.supported, data?.canOpen]);
       if (!force && key === lastKey) return;
       lastKey = key;
-      head.querySelector('.ap-count').textContent = all.length ? ` ${q ? items.length + '/' : ''}${all.length}` : '';
+      count.textContent = base.length ? ` ${q ? items.length + '/' : ''}${base.length}` : '';
       if (!data) { grid.replaceChildren(h('div', 'empty', tp('Loading…'))); return; }
       if (!data.supported) { grid.replaceChildren(h('div', 'empty', tp('The apps list is available on macOS and Linux for now'))); return; }
       if (!items.length) { grid.replaceChildren(h('div', 'empty', q ? tpv('No apps match "{q}"', { q: search.value.trim() }) : tp('No apps found'))); return; }

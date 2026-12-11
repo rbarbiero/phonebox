@@ -17,13 +17,23 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "en": {
     "strings": {
       "phoneapps.needsApp": "Open this page in the PhoneBox app to see the device's apps",
-      "phoneapps.updateApp": "Update the PhoneBox app on this device to see its apps"
+      "phoneapps.updateApp": "Update the PhoneBox app on this device to see its apps",
+      "phoneapps.edit": "Edit",
+      "phoneapps.done": "Done",
+      "phoneapps.showAll": "Show all",
+      "phoneapps.selected": "{n} selected",
+      "phoneapps.pickHint": "Tap apps to show (none = all)"
     }
   },
   "tr": {
     "strings": {
       "phoneapps.needsApp": "Cihazın uygulamalarını görmek için bu sayfayı PhoneBox uygulamasında aç",
-      "phoneapps.updateApp": "Uygulamalarını görmek için bu cihazdaki PhoneBox uygulamasını güncelle"
+      "phoneapps.updateApp": "Uygulamalarını görmek için bu cihazdaki PhoneBox uygulamasını güncelle",
+      "phoneapps.edit": "Düzenle",
+      "phoneapps.done": "Bitti",
+      "phoneapps.showAll": "Tümünü göster",
+      "phoneapps.selected": "{n} seçildi",
+      "phoneapps.pickHint": "Gösterilecek uygulamalara dokunun (yok = tümü)"
     },
     "catalog": {
       "Apps (this device)": "Uygulamalar (bu cihaz)",
@@ -36,7 +46,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "de": {
     "strings": {
       "phoneapps.needsApp": "Öffne diese Seite in der PhoneBox-App, um die Apps des Geräts zu sehen",
-      "phoneapps.updateApp": "Aktualisiere die PhoneBox-App auf diesem Gerät, um seine Apps zu sehen"
+      "phoneapps.updateApp": "Aktualisiere die PhoneBox-App auf diesem Gerät, um seine Apps zu sehen",
+      "phoneapps.edit": "Bearbeiten",
+      "phoneapps.done": "Fertig",
+      "phoneapps.showAll": "Alle anzeigen",
+      "phoneapps.selected": "{n} ausgewählt",
+      "phoneapps.pickHint": "Apps zum Anzeigen antippen (keine = alle)"
     },
     "catalog": {
       "Apps (this device)": "Apps (dieses Gerät)",
@@ -49,7 +64,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "fr": {
     "strings": {
       "phoneapps.needsApp": "Ouvrez cette page dans l’app PhoneBox pour voir les applications de l’appareil",
-      "phoneapps.updateApp": "Mettez à jour l’app PhoneBox sur cet appareil pour voir ses applications"
+      "phoneapps.updateApp": "Mettez à jour l’app PhoneBox sur cet appareil pour voir ses applications",
+      "phoneapps.edit": "Modifier",
+      "phoneapps.done": "Terminé",
+      "phoneapps.showAll": "Tout afficher",
+      "phoneapps.selected": "{n} sélectionnée(s)",
+      "phoneapps.pickHint": "Touchez les apps à afficher (aucune = toutes)"
     },
     "catalog": {
       "Apps (this device)": "Applications (cet appareil)",
@@ -62,7 +82,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "es": {
     "strings": {
       "phoneapps.needsApp": "Abre esta página en la app PhoneBox para ver las aplicaciones del dispositivo",
-      "phoneapps.updateApp": "Actualiza la app PhoneBox en este dispositivo para ver sus aplicaciones"
+      "phoneapps.updateApp": "Actualiza la app PhoneBox en este dispositivo para ver sus aplicaciones",
+      "phoneapps.edit": "Editar",
+      "phoneapps.done": "Listo",
+      "phoneapps.showAll": "Mostrar todas",
+      "phoneapps.selected": "{n} seleccionada(s)",
+      "phoneapps.pickHint": "Toca las apps que mostrar (ninguna = todas)"
     },
     "catalog": {
       "Apps (this device)": "Aplicaciones (este dispositivo)",
@@ -75,7 +100,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "it": {
     "strings": {
       "phoneapps.needsApp": "Apri questa pagina nell’app PhoneBox per vedere le app del dispositivo",
-      "phoneapps.updateApp": "Aggiorna l’app PhoneBox su questo dispositivo per vederne le app"
+      "phoneapps.updateApp": "Aggiorna l’app PhoneBox su questo dispositivo per vederne le app",
+      "phoneapps.edit": "Modifica",
+      "phoneapps.done": "Fine",
+      "phoneapps.showAll": "Mostra tutte",
+      "phoneapps.selected": "{n} selezionate",
+      "phoneapps.pickHint": "Tocca le app da mostrare (nessuna = tutte)"
     },
     "catalog": {
       "Apps (this device)": "App (questo dispositivo)",
@@ -88,7 +118,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "pt": {
     "strings": {
       "phoneapps.needsApp": "Abra esta página na app PhoneBox para ver as aplicações do dispositivo",
-      "phoneapps.updateApp": "Atualize a app PhoneBox neste dispositivo para ver as suas aplicações"
+      "phoneapps.updateApp": "Atualize a app PhoneBox neste dispositivo para ver as suas aplicações",
+      "phoneapps.edit": "Editar",
+      "phoneapps.done": "Concluir",
+      "phoneapps.showAll": "Mostrar todas",
+      "phoneapps.selected": "{n} selecionada(s)",
+      "phoneapps.pickHint": "Toque nas aplicações a mostrar (nenhuma = todas)"
     },
     "catalog": {
       "Apps (this device)": "Aplicações (este dispositivo)",
@@ -101,7 +136,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "pt-BR": {
     "strings": {
       "phoneapps.needsApp": "Abra esta página no app PhoneBox para ver os apps do dispositivo",
-      "phoneapps.updateApp": "Atualize o app PhoneBox neste dispositivo para ver os apps dele"
+      "phoneapps.updateApp": "Atualize o app PhoneBox neste dispositivo para ver os apps dele",
+      "phoneapps.edit": "Editar",
+      "phoneapps.done": "Concluir",
+      "phoneapps.showAll": "Mostrar todos",
+      "phoneapps.selected": "{n} selecionado(s)",
+      "phoneapps.pickHint": "Toque nos apps para exibir (nenhum = todos)"
     },
     "catalog": {
       "Apps (this device)": "Apps (este dispositivo)",
@@ -114,7 +154,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "ro": {
     "strings": {
       "phoneapps.needsApp": "Deschide această pagină în aplicația PhoneBox ca să vezi aplicațiile dispozitivului",
-      "phoneapps.updateApp": "Actualizează aplicația PhoneBox de pe acest dispozitiv ca să-i vezi aplicațiile"
+      "phoneapps.updateApp": "Actualizează aplicația PhoneBox de pe acest dispozitiv ca să-i vezi aplicațiile",
+      "phoneapps.edit": "Editează",
+      "phoneapps.done": "Gata",
+      "phoneapps.showAll": "Arată toate",
+      "phoneapps.selected": "{n} selectate",
+      "phoneapps.pickHint": "Atinge aplicațiile de afișat (niciuna = toate)"
     },
     "catalog": {
       "Apps (this device)": "Aplicații (acest dispozitiv)",
@@ -127,7 +172,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "nl": {
     "strings": {
       "phoneapps.needsApp": "Open deze pagina in de PhoneBox-app om de apps van het apparaat te zien",
-      "phoneapps.updateApp": "Werk de PhoneBox-app op dit apparaat bij om zijn apps te zien"
+      "phoneapps.updateApp": "Werk de PhoneBox-app op dit apparaat bij om zijn apps te zien",
+      "phoneapps.edit": "Bewerken",
+      "phoneapps.done": "Gereed",
+      "phoneapps.showAll": "Alles tonen",
+      "phoneapps.selected": "{n} geselecteerd",
+      "phoneapps.pickHint": "Tik op apps om te tonen (geen = alle)"
     },
     "catalog": {
       "Apps (this device)": "Apps (dit apparaat)",
@@ -140,7 +190,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "pl": {
     "strings": {
       "phoneapps.needsApp": "Otwórz tę stronę w aplikacji PhoneBox, aby zobaczyć aplikacje urządzenia",
-      "phoneapps.updateApp": "Zaktualizuj aplikację PhoneBox na tym urządzeniu, aby zobaczyć jego aplikacje"
+      "phoneapps.updateApp": "Zaktualizuj aplikację PhoneBox na tym urządzeniu, aby zobaczyć jego aplikacje",
+      "phoneapps.edit": "Edytuj",
+      "phoneapps.done": "Gotowe",
+      "phoneapps.showAll": "Pokaż wszystkie",
+      "phoneapps.selected": "Wybrano: {n}",
+      "phoneapps.pickHint": "Dotknij aplikacji do pokazania (brak = wszystkie)"
     },
     "catalog": {
       "Apps (this device)": "Aplikacje (to urządzenie)",
@@ -153,7 +208,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "ru": {
     "strings": {
       "phoneapps.needsApp": "Откройте эту страницу в приложении PhoneBox, чтобы увидеть приложения устройства",
-      "phoneapps.updateApp": "Обновите приложение PhoneBox на этом устройстве, чтобы увидеть его приложения"
+      "phoneapps.updateApp": "Обновите приложение PhoneBox на этом устройстве, чтобы увидеть его приложения",
+      "phoneapps.edit": "Изменить",
+      "phoneapps.done": "Готово",
+      "phoneapps.showAll": "Показать все",
+      "phoneapps.selected": "Выбрано: {n}",
+      "phoneapps.pickHint": "Выберите приложения для показа (ни одного = все)"
     },
     "catalog": {
       "Apps (this device)": "Приложения (это устройство)",
@@ -166,7 +226,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "el": {
     "strings": {
       "phoneapps.needsApp": "Άνοιξε αυτή τη σελίδα στην εφαρμογή PhoneBox για να δεις τις εφαρμογές της συσκευής",
-      "phoneapps.updateApp": "Ενημέρωσε την εφαρμογή PhoneBox σε αυτή τη συσκευή για να δεις τις εφαρμογές της"
+      "phoneapps.updateApp": "Ενημέρωσε την εφαρμογή PhoneBox σε αυτή τη συσκευή για να δεις τις εφαρμογές της",
+      "phoneapps.edit": "Επεξεργασία",
+      "phoneapps.done": "Τέλος",
+      "phoneapps.showAll": "Εμφάνιση όλων",
+      "phoneapps.selected": "Επιλεγμένες: {n}",
+      "phoneapps.pickHint": "Πάτα εφαρμογές για εμφάνιση (καμία = όλες)"
     },
     "catalog": {
       "Apps (this device)": "Εφαρμογές (αυτή η συσκευή)",
@@ -179,7 +244,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "vi": {
     "strings": {
       "phoneapps.needsApp": "Mở trang này trong ứng dụng PhoneBox để xem các ứng dụng của thiết bị",
-      "phoneapps.updateApp": "Cập nhật ứng dụng PhoneBox trên thiết bị này để xem các ứng dụng của nó"
+      "phoneapps.updateApp": "Cập nhật ứng dụng PhoneBox trên thiết bị này để xem các ứng dụng của nó",
+      "phoneapps.edit": "Sửa",
+      "phoneapps.done": "Xong",
+      "phoneapps.showAll": "Hiện tất cả",
+      "phoneapps.selected": "Đã chọn {n}",
+      "phoneapps.pickHint": "Chạm vào ứng dụng cần hiện (không chọn = tất cả)"
     },
     "catalog": {
       "Apps (this device)": "Ứng dụng (thiết bị này)",
@@ -192,7 +262,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "zh": {
     "strings": {
       "phoneapps.needsApp": "在 PhoneBox 应用中打开此页面，即可查看设备上的应用",
-      "phoneapps.updateApp": "在此设备上更新 PhoneBox 应用，即可查看其应用"
+      "phoneapps.updateApp": "在此设备上更新 PhoneBox 应用，即可查看其应用",
+      "phoneapps.edit": "编辑",
+      "phoneapps.done": "完成",
+      "phoneapps.showAll": "显示全部",
+      "phoneapps.selected": "已选 {n} 个",
+      "phoneapps.pickHint": "点按要显示的应用（不选 = 全部）"
     },
     "catalog": {
       "Apps (this device)": "应用（本设备）",
@@ -205,7 +280,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "ja": {
     "strings": {
       "phoneapps.needsApp": "デバイスのアプリを表示するには、このページを PhoneBox アプリで開いてください",
-      "phoneapps.updateApp": "アプリを表示するには、このデバイスの PhoneBox アプリを更新してください"
+      "phoneapps.updateApp": "アプリを表示するには、このデバイスの PhoneBox アプリを更新してください",
+      "phoneapps.edit": "編集",
+      "phoneapps.done": "完了",
+      "phoneapps.showAll": "すべて表示",
+      "phoneapps.selected": "{n} 件選択中",
+      "phoneapps.pickHint": "表示するアプリをタップ（未選択 = すべて）"
     },
     "catalog": {
       "Apps (this device)": "アプリ（このデバイス）",
@@ -218,7 +298,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "ko": {
     "strings": {
       "phoneapps.needsApp": "기기의 앱을 보려면 PhoneBox 앱에서 이 페이지를 여세요",
-      "phoneapps.updateApp": "앱을 보려면 이 기기의 PhoneBox 앱을 업데이트하세요"
+      "phoneapps.updateApp": "앱을 보려면 이 기기의 PhoneBox 앱을 업데이트하세요",
+      "phoneapps.edit": "편집",
+      "phoneapps.done": "완료",
+      "phoneapps.showAll": "모두 표시",
+      "phoneapps.selected": "{n}개 선택됨",
+      "phoneapps.pickHint": "표시할 앱을 탭하세요 (선택 없음 = 모두)"
     },
     "catalog": {
       "Apps (this device)": "앱 (이 기기)",
@@ -231,7 +316,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "id": {
     "strings": {
       "phoneapps.needsApp": "Buka halaman ini di aplikasi PhoneBox untuk melihat aplikasi perangkat",
-      "phoneapps.updateApp": "Perbarui aplikasi PhoneBox di perangkat ini untuk melihat aplikasinya"
+      "phoneapps.updateApp": "Perbarui aplikasi PhoneBox di perangkat ini untuk melihat aplikasinya",
+      "phoneapps.edit": "Ubah",
+      "phoneapps.done": "Selesai",
+      "phoneapps.showAll": "Tampilkan semua",
+      "phoneapps.selected": "{n} dipilih",
+      "phoneapps.pickHint": "Ketuk aplikasi untuk ditampilkan (kosong = semua)"
     },
     "catalog": {
       "Apps (this device)": "Aplikasi (perangkat ini)",
@@ -244,7 +334,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "th": {
     "strings": {
       "phoneapps.needsApp": "เปิดหน้านี้ในแอป PhoneBox เพื่อดูแอปของอุปกรณ์",
-      "phoneapps.updateApp": "อัปเดตแอป PhoneBox บนอุปกรณ์นี้เพื่อดูแอปของอุปกรณ์"
+      "phoneapps.updateApp": "อัปเดตแอป PhoneBox บนอุปกรณ์นี้เพื่อดูแอปของอุปกรณ์",
+      "phoneapps.edit": "แก้ไข",
+      "phoneapps.done": "เสร็จสิ้น",
+      "phoneapps.showAll": "แสดงทั้งหมด",
+      "phoneapps.selected": "เลือกแล้ว {n}",
+      "phoneapps.pickHint": "แตะแอปที่ต้องการแสดง (ไม่เลือก = ทั้งหมด)"
     },
     "catalog": {
       "Apps (this device)": "แอป (อุปกรณ์นี้)",
@@ -257,7 +352,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "uk": {
     "strings": {
       "phoneapps.needsApp": "Відкрийте цю сторінку в застосунку PhoneBox, щоб побачити застосунки пристрою",
-      "phoneapps.updateApp": "Оновіть застосунок PhoneBox на цьому пристрої, щоб побачити його застосунки"
+      "phoneapps.updateApp": "Оновіть застосунок PhoneBox на цьому пристрої, щоб побачити його застосунки",
+      "phoneapps.edit": "Змінити",
+      "phoneapps.done": "Готово",
+      "phoneapps.showAll": "Показати всі",
+      "phoneapps.selected": "Вибрано: {n}",
+      "phoneapps.pickHint": "Торкніться застосунків для показу (жодного = усі)"
     },
     "catalog": {
       "Apps (this device)": "Застосунки (цей пристрій)",
@@ -270,7 +370,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "hi": {
     "strings": {
       "phoneapps.needsApp": "डिवाइस के ऐप देखने के लिए यह पेज PhoneBox ऐप में खोलें",
-      "phoneapps.updateApp": "इसके ऐप देखने के लिए इस डिवाइस पर PhoneBox ऐप अपडेट करें"
+      "phoneapps.updateApp": "इसके ऐप देखने के लिए इस डिवाइस पर PhoneBox ऐप अपडेट करें",
+      "phoneapps.edit": "संपादित करें",
+      "phoneapps.done": "पूर्ण",
+      "phoneapps.showAll": "सभी दिखाएं",
+      "phoneapps.selected": "{n} चुने गए",
+      "phoneapps.pickHint": "दिखाने के लिए ऐप चुनें (कोई नहीं = सभी)"
     },
     "catalog": {
       "Apps (this device)": "ऐप (यह डिवाइस)",
@@ -283,7 +388,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "cs": {
     "strings": {
       "phoneapps.needsApp": "Otevřete tuto stránku v aplikaci PhoneBox, abyste viděli aplikace zařízení",
-      "phoneapps.updateApp": "Aktualizujte aplikaci PhoneBox v tomto zařízení, abyste viděli jeho aplikace"
+      "phoneapps.updateApp": "Aktualizujte aplikaci PhoneBox v tomto zařízení, abyste viděli jeho aplikace",
+      "phoneapps.edit": "Upravit",
+      "phoneapps.done": "Hotovo",
+      "phoneapps.showAll": "Zobrazit vše",
+      "phoneapps.selected": "Vybráno: {n}",
+      "phoneapps.pickHint": "Klepněte na aplikace k zobrazení (žádné = všechny)"
     },
     "catalog": {
       "Apps (this device)": "Aplikace (toto zařízení)",
@@ -296,7 +406,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "ar": {
     "strings": {
       "phoneapps.needsApp": "افتح هذه الصفحة في تطبيق PhoneBox لرؤية تطبيقات الجهاز",
-      "phoneapps.updateApp": "حدّث تطبيق PhoneBox على هذا الجهاز لرؤية تطبيقاته"
+      "phoneapps.updateApp": "حدّث تطبيق PhoneBox على هذا الجهاز لرؤية تطبيقاته",
+      "phoneapps.edit": "تعديل",
+      "phoneapps.done": "تم",
+      "phoneapps.showAll": "عرض الكل",
+      "phoneapps.selected": "تم تحديد {n}",
+      "phoneapps.pickHint": "المس التطبيقات المراد عرضها (بدون تحديد = الكل)"
     },
     "catalog": {
       "Apps (this device)": "التطبيقات (هذا الجهاز)",
@@ -309,7 +424,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
   "zh-Hant": {
     "strings": {
       "phoneapps.needsApp": "在 PhoneBox 應用程式中開啟此頁面，即可查看裝置上的應用程式",
-      "phoneapps.updateApp": "在此裝置上更新 PhoneBox 應用程式，即可查看它的應用程式"
+      "phoneapps.updateApp": "在此裝置上更新 PhoneBox 應用程式，即可查看它的應用程式",
+      "phoneapps.edit": "編輯",
+      "phoneapps.done": "完成",
+      "phoneapps.showAll": "顯示全部",
+      "phoneapps.selected": "已選 {n} 個",
+      "phoneapps.pickHint": "輕觸要顯示的應用程式（未選 = 全部）"
     },
     "catalog": {
       "Apps (this device)": "應用程式（本裝置）",

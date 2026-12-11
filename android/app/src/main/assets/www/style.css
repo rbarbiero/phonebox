@@ -1910,29 +1910,50 @@ html.beat-4 .obs-pill.on .obs-led { box-shadow: 0 0 34px rgba(239, 68, 68, .9); 
 .ha-tile.on .ha-state { color: #fde68a; }
 .ha-err { grid-column: 1 / -1; font-size: 12px; color: #f59e0b; }
 .w-apps { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
-.w-apps .w-title { color: #a78bfa; }
-.ap-count { color: var(--muted); font-weight: 600; }
+.w-apps .w-title { color: #a78bfa; align-items: center; }
+.ap-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ap-count { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+.ap-edit-btn { margin-inline-start: auto; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+  color: var(--text); border-radius: 999px; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  line-height: 1.2; padding: 3px 10px; cursor: pointer; }
+.ap-edit-btn:active { transform: scale(.96); }
+.ap-edit-btn.on { background: rgba(167, 139, 250, .24); border-color: rgba(167, 139, 250, .7); color: #ede9fe; }
+.ap-editbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
+.ap-editbar[hidden] { display: none; }
+.ap-edit-info { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-reset-btn { flex-shrink: 0; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: var(--text);
+  border-radius: 999px; font: inherit; font-size: 11px; font-weight: 600; padding: 2px 9px; cursor: pointer; }
+.ap-reset-btn:active { transform: scale(.96); }
 .ap-search { width: 100%; box-sizing: border-box; padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .08);
   background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 14px; outline: none; }
+.ap-search[hidden] { display: none; }
 .ap-search:focus { border-color: rgba(167, 139, 250, .5); }
 .ap-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   grid-auto-rows: 88px; gap: 6px; scrollbar-width: none; align-content: start; }
 .ap-grid::-webkit-scrollbar { display: none; }
-.ap-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; min-width: 0;
+.ap-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; min-width: 0;
   border-radius: 12px; border: 1px solid transparent; background: rgba(255, 255, 255, .04); color: inherit; font: inherit; cursor: pointer; }
 .ap-tile:active { transform: scale(.96); background: rgba(255, 255, 255, .09); }
 .ap-tile.busy { opacity: .55; }
 .ap-tile.armed { border-color: rgba(167, 139, 250, .7); background: rgba(167, 139, 250, .16); }
 .ap-tile.armed .ap-name { color: #ddd6fe; font-weight: 600; white-space: normal; text-align: center; }
+.ap-check { display: none; position: absolute; top: 5px; inset-inline-end: 5px; width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .35); box-sizing: border-box; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; line-height: 1; pointer-events: none; }
+.w-apps.is-editing .ap-check { display: flex; }
+.w-apps.is-editing.has-picked .ap-tile:not(.is-picked) { opacity: .48; }
+.w-apps.is-editing .ap-tile.is-picked { border-color: rgba(167, 139, 250, .85); background: rgba(167, 139, 250, .18); }
+.w-apps.is-editing .ap-tile.is-picked .ap-check { background: #a78bfa; border-color: #a78bfa; color: #0f0a1f; }
+.w-apps.is-editing .ap-tile.is-picked .ap-check::after { content: '✓'; }
 .ap-ico { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
 .ap-letter { display: grid; place-items: center; border-radius: 11px; background: rgba(167, 139, 250, .2); font-size: 20px; font-weight: 700; }
 .ap-name { max-width: 100%; font-size: 11px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the phone's own apps: the empty or loading line sits under the search box instead of the grid */
 .w-phoneapps > .empty { flex: 1; min-height: 0; height: auto; }
-/* a short tile keeps a row of apps in view: first without the search box (kept while it holds a query, so the
-   query can be cleared), then without the title */
-@container (max-height: 160px) { .w-phoneapps:not(.has-query) .ap-search { display: none; } }
-@container (max-height: 120px) { .w-phoneapps .w-title { display: none; } .w-phoneapps .ap-grid { grid-auto-rows: 76px; } }
+/* a short tile keeps a row of apps in view: first without the search box (kept while it holds a query or while
+   editing), then without the title */
+@container (max-height: 160px) { .w-phoneapps:not(.has-query):not(.is-editing) .ap-search { display: none; } }
+@container (max-height: 120px) { .w-phoneapps:not(.is-editing) .w-title { display: none; } .w-phoneapps .ap-grid { grid-auto-rows: 76px; } }
 .w-docker { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
 .w-docker .w-title { color: #38bdf8; }
 .dk-count { color: var(--muted); font-weight: 600; }
@@ -2873,10 +2894,15 @@ body[data-theme="white"] :is(.q-alert, .ps-btn.danger, .dk-btn.danger, .ap-btn.d
 body[data-theme="white"] :is(.chg.up, .toast.ok) { color: var(--ok); }
 body[data-theme="white"] :is(.wb-check-row strong.wb-unknown, .st-error, .ha-err, .ag-err,
   .pi .lbl b.sess, .toast.warn) { color: var(--net); }
-body[data-theme="white"] :is(.obs-pill, #wake button, .key:not(.k-cover)) {
+body[data-theme="white"] :is(.obs-pill, #wake button, .key:not(.k-cover), .ap-edit-btn, .ap-reset-btn) {
   background-color: var(--card-hi);
   border-color: var(--line);
 }
+body[data-theme="white"] :is(.ap-edit-btn, .ap-reset-btn) { color: var(--text); }
+body[data-theme="white"] .ap-edit-btn.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+body[data-theme="white"] .w-apps.is-editing .ap-check { border-color: var(--muted); background: var(--bg); }
+body[data-theme="white"] .w-apps.is-editing .ap-tile.is-picked { border-color: var(--text); background: var(--card-hi); }
+body[data-theme="white"] .w-apps.is-editing .ap-tile.is-picked .ap-check { background: var(--text); border-color: var(--text); color: var(--bg); }
 body[data-theme="white"] .cal-d.out { opacity: 1; }
 body[data-theme="white"] .ly-line { color: var(--muted); }
 body[data-theme="white"] .ly-line.now { color: var(--text); text-decoration: underline; }

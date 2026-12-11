@@ -404,3 +404,83 @@ test('the web demo lists its made-up apps and opens nothing', async ({ page }) =
   await expect(widget.locator('.ap-tile')).toHaveCount(16);
   await expect(widget.locator('[title="Camera"] .ap-letter')).toHaveText('C');
 });
+
+test('on-device Edit lets the user pick only specific apps, persists across reload, and can show all again', async ({ page }) => {
+  const apps = [
+    { id: 'org.mozilla.firefox', name: 'Firefox', iconVersion: '1' },
+    { id: 'org.example.calendar', name: 'Calendar' },
+    { id: 'com.spotify.music', name: 'Spotify', iconVersion: '1' },
+    { id: 'com.whatsapp', name: 'WhatsApp', iconVersion: '1' },
+  ];
+  const widget = await openWidget(page, { apps });
+  await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Firefox', 'Spotify', 'WhatsApp']);
+
+  const editBtn = widget.locator('.ap-edit-btn');
+  await expect(editBtn).toHaveText('Edit');
+  await editBtn.click();
+
+  await expect(widget).toHaveClass(/\bis-editing\b/);
+  await expect(editBtn).toHaveText('Done');
+  await expect(widget.locator('.ap-edit-info')).toHaveText('Tap apps to show (none = all)');
+  await expect(widget.locator('.ap-reset-btn')).toBeHidden();
+
+  // Tapping tiles while editing selects them instead of launching
+  await widget.locator('[title="Spotify"]').click();
+  await widget.locator('[title="Calendar"]').click();
+  expect(await page.evaluate(() => window.__launched)).toEqual([]);
+  await expect(widget.locator('[title="Spotify"]')).toHaveClass(/\bis-picked\b/);
+  await expect(widget.locator('[title="Calendar"]')).toHaveClass(/\bis-picked\b/);
+  await expect(widget.locator('.ap-edit-info')).toHaveText('2 selected');
+  await expect(widget.locator('.ap-reset-btn')).toBeVisible();
+
+  // Leaving edit mode shows only the chosen apps and launches normally
+  await editBtn.click();
+  await expect(widget).not.toHaveClass(/\bis-editing\b/);
+  await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Spotify']);
+  await expect(widget.locator('.ap-count')).toHaveText('2');
+  await widget.getByRole('button', { name: 'Spotify', exact: true }).click();
+  expect(await page.evaluate(() => window.__launched)).toEqual(['com.spotify.music']);
+
+  // Selection persists after reload
+  await page.reload();
+  const reloaded = page.locator('.w-phoneapps');
+  await expect(reloaded.locator('.ap-name')).toHaveText(['Calendar', 'Spotify']);
+
+  // Re-entering edit mode shows all apps with selected ones first, and "Show all" restores every app
+  await reloaded.locator('.ap-edit-btn').click();
+  await expect(reloaded.locator('.ap-name')).toHaveText(['Calendar', 'Spotify', 'Firefox', 'WhatsApp']);
+  await reloaded.locator('.ap-reset-btn').click();
+  await reloaded.locator('.ap-edit-btn').click();
+  await expect(reloaded.locator('.ap-name')).toHaveText(['Calendar', 'Firefox', 'Spotify', 'WhatsApp']);
+});
+
+test('Edit mode exposes search even when search is hidden in view mode and overrides desktop "Apps to show"', async ({ page }) => {
+  const apps = [
+    { id: 'org.mozilla.firefox', name: 'Firefox' },
+    { id: 'org.example.calendar', name: 'Calendar' },
+    { id: 'com.spotify.music', name: 'Spotify' },
+  ];
+  const widget = await openWidget(page, { apps, options: { search: false, only: 'Firefox' } });
+  await expect(widget.locator('.ap-search')).toBeHidden();
+  await expect(widget.locator('.ap-name')).toHaveText(['Firefox']);
+
+  await widget.locator('.ap-edit-btn').click();
+  await expect(widget.locator('.ap-search')).toBeVisible();
+  await expect(widget.locator('[title="Firefox"]')).toHaveClass(/\bis-picked\b/);
+  await expect(widget.locator('.ap-edit-info')).toHaveText('1 selected');
+
+  await widget.getByRole('searchbox', { name: 'Search apps' }).fill('spot');
+  await expect(widget.locator('.ap-tile:visible .ap-name')).toHaveText(['Spotify']);
+  await widget.locator('[title="Spotify"]').click();
+  await widget.locator('.ap-edit-btn').click();
+
+  // Exiting edit mode clears the edit search filter and hides the search box again
+  await expect(widget.locator('.ap-search')).toBeHidden();
+  await expect(widget.locator('.ap-name')).toHaveText(['Firefox', 'Spotify']);
+
+  // "Show all" overrides the desktop "only" option on this device
+  await widget.locator('.ap-edit-btn').click();
+  await widget.locator('.ap-reset-btn').click();
+  await widget.locator('.ap-edit-btn').click();
+  await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Firefox', 'Spotify']);
+});
