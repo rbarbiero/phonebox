@@ -156,6 +156,10 @@ input[type=search] { background: var(--panel-2); border: 1px solid var(--line); 
 [dir="rtl"] .pal-ico { flex: 0 0 28px; }
 [dir="rtl"] .pal > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
+.app-picker-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.app-picker-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.app-picker-list .check { margin-inline-end: 0; padding: 2px 0; }
 textarea { width: 100%; resize: vertical; }
 [hidden] { display: none !important; }
 .modal { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -3310,6 +3314,8 @@ function optionField(w, o, onValChange) {
         h('div', { class: 'hint' }, t('s.hadash.help'), needs, link('https://github.com/ersinkoc/phonebox/blob/main/docs/HOME-ASSISTANT.md', t('s.hadash.guide'))));
     }
     case 'steam-games': return steamGamesEditor(w, o, set);
+    case 'phone-apps': return appsPickerEditor(w, o, set, 'phone');
+    case 'pc-apps': return appsPickerEditor(w, o, set, 'pc');
     case 'plex-playlists': return plexPlaylistsEditor(w, o, set);
     case 'shortcuts': {
       const cur = () => { const x = optVal(w, o); return Array.isArray(x) ? x : []; };
@@ -3342,6 +3348,116 @@ function steamGamesEditor(w, o, set) {
     .catch(() => box.replaceChildren(h('span', { class: 'hint' }, t('w.steamlib.notFound'))));
   load();
   return h('div', { class: 'field' }, h('label', {}, o.label), box, h('button', { class: 'btn sm', onclick: load }, t('s.js.refresh')));
+}
+
+// Apps picker for both "Apps (this device)" (mode === 'phone') and "All apps" (mode === 'pc').
+// Ticked app IDs are stored in widget.options.selected (empty = show all apps).
+function appsPickerEditor(w, o, set, mode) {
+  const fold = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+  const cur = () => {
+    const x = optVal(w, o);
+    return Array.isArray(x) ? [...new Set(x.filter((id) => typeof id === 'string' && id))] : [];
+  };
+  let apps = [], devices = [], device = '', loaded = false, supported = true, query = '';
+  let pinned = new Set(cur());
+
+  const devSel = h('select', { style: { maxWidth: '180px' }, onchange: (e) => { device = e.target.value; load(); } });
+  devSel.hidden = true;
+  const search = h('input', { type: 'search', placeholder: t('phoneapps.search'), 'aria-label': t('phoneapps.search'), style: { flex: '1', minWidth: '0' },
+    oninput: (e) => { query = fold(e.target.value.trim()); draw(); } });
+  const refreshBtn = h('button', { type: 'button', class: 'btn sm', onclick: () => load() }, t('s.js.refresh'));
+  const info = h('span', { class: 'hint' });
+  const resetBtn = h('button', { type: 'button', class: 'btn sm', onclick: () => {
+    set(o.key, []);
+    pinned = new Set();
+    draw();
+  } }, t('phoneapps.showAll'));
+  const bar = h('div', { class: 'app-picker-bar' }, info, resetBtn);
+  const box = h('div', { class: 'app-picker-list' }, h('span', { class: 'hint' }, t('w.loading')));
+
+  const updateSummary = () => {
+    const n = cur().length;
+    info.textContent = n ? t('phoneapps.selected', { n }) : t('phoneapps.webAll');
+    resetBtn.hidden = n === 0;
+  };
+
+  const draw = () => {
+    updateSummary();
+    const selected = cur();
+    const selSet = new Set(selected);
+    const names = new Map(apps.map((a) => [a.id, a.name || a.id]));
+    const unknown = selected.filter((id) => !names.has(id)).map((id) => ({ id, name: `${t('s.js.unavailable')} ${id}`, missing: true }));
+    const combined = [...apps.map((a) => ({ id: a.id, name: a.name || a.id, missing: false })), ...unknown];
+
+    if (loaded && mode === 'pc' && !supported && !combined.length) {
+      box.replaceChildren(h('span', { class: 'hint' }, t('phoneapps.webPcUnsupported')));
+      return;
+    }
+    if (loaded && !combined.length) {
+      box.replaceChildren(h('span', { class: 'hint' }, mode === 'phone' ? t('phoneapps.webNoPhone') : t('phoneapps.webEmpty')));
+      return;
+    }
+    if (!loaded && !combined.length) {
+      box.replaceChildren(h('span', { class: 'hint' }, t('w.loading')));
+      return;
+    }
+
+    const sorted = combined.sort((a, b) => (pinned.has(a.id) ? 0 : 1) - (pinned.has(b.id) ? 0 : 1)
+      || a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+    const filtered = query ? sorted.filter((a) => fold(a.name).includes(query) || fold(a.id).includes(query)) : sorted;
+    if (!filtered.length) {
+      box.replaceChildren(h('span', { class: 'hint' }, t('phoneapps.webEmpty')));
+      return;
+    }
+    box.replaceChildren(...filtered.map((a) => h('label', { class: 'check' },
+      h('input', { type: 'checkbox', checked: selSet.has(a.id), onchange: (e) => {
+        const rest = cur().filter((x) => x !== a.id);
+        set(o.key, e.target.checked ? [...rest, a.id] : rest);
+        updateSummary();
+      } }),
+      a.name)));
+  };
+
+  let seq = 0;
+  const load = async () => {
+    const mine = ++seq;
+    try {
+      const url = mode === 'phone'
+        ? '/api/phone/apps' + (device ? '?device=' + encodeURIComponent(device) : '')
+        : '/api/apps';
+      const r = await fetch(url);
+      if (!r.ok || mine !== seq) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      if (mine !== seq) return;
+      loaded = true;
+      if (mode === 'phone') {
+        devices = Array.isArray(data.devices) ? data.devices : [];
+        device = data.device || '';
+        devSel.hidden = devices.length <= 1;
+        if (devices.length > 1) {
+          devSel.replaceChildren(...devices.map((d) => h('option', { value: d.id, selected: d.id === device }, d.name || d.id)));
+        }
+        apps = Array.isArray(data.apps) ? data.apps.filter((a) => a && typeof a.id === 'string' && a.id) : [];
+      } else {
+        supported = data.supported !== false;
+        apps = Array.isArray(data.apps) ? data.apps.filter((a) => a && typeof a.id === 'string' && a.id) : [];
+      }
+      pinned = new Set(cur());
+      draw();
+    } catch (_) {
+      if (mine !== seq) return;
+      loaded = true;
+      apps = [];
+      draw();
+    }
+  };
+  draw();
+  load();
+  return h('div', { class: 'field', 'data-apps-picker': mode },
+    h('label', {}, o.label),
+    h('div', { class: 'row', style: { gap: '8px' } }, devSel, search, refreshBtn),
+    bar,
+    box);
 }
 
 // Home Assistant widget: one row per entity (id, display name, icon, what to show, whether the phone may switch it).

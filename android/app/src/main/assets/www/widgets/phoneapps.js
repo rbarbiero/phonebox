@@ -1,12 +1,12 @@
-import { h, bridge, haptic, toast, t, tp, tpv, en, LOCALE, PANEL_HEADERS, PREVIEW, store } from '../main.js';
+import { h, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, haptic, toast, t, tp, tpv, en, LOCALE, PANEL_HEADERS, PREVIEW, store } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
 // ---------------------------------------------------------------- this device's apps
 // The native bridge supplies launchable apps and WebViewAssetLoader serves their cached icons
 // (see PhoneApps.kt), so this widget does not depend on the agent or a network connection.
-// The list stays on the phone: it is never sent to the agent or logged; an optional per-widget
-// selection of chosen apps is kept only in this device's localStorage.
+// Chosen apps are saved in widget.options.selected (synced with the desktop Settings editor when connected,
+// with a per-widget localStorage fallback when offline).
 const ICON_BASE = '/phoneicons/';
 
 /** Search text without case or accents: "É" finds "e", "ı" and "İ" find "i". */
@@ -18,6 +18,8 @@ const selectionKey = (page, w) => {
   const wid = w && w.id != null ? String(w.id) : (w ? `${w.x ?? 0},${w.y ?? 0}` : '');
   return `pb-phoneapps-only:${encodeURIComponent(pid)}:${encodeURIComponent(wid)}`;
 };
+
+const cleanIds = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && id))] : []);
 
 W.phoneapps = {
   needs: ['tick'],
@@ -31,17 +33,15 @@ W.phoneapps = {
     const rank = (a) => only.findIndex((part) => foldName(a.name).includes(part));
     const byName = (x, y) => x.name.localeCompare(y.name, sortLocale, { sensitivity: 'base', numeric: true });
     const storeKey = selectionKey(page, w);
-    const readSaved = () => {
+    const canSync = () => !PREVIEW && !!page?.id && !!w?.id && !String(w.id).includes(':') && cfgVersion != null;
+    const readLocal = () => {
       if (!storeKey) return null;
       const v = store.get(storeKey, null);
       if (v === '*') return '*';
-      if (Array.isArray(v)) {
-        const ids = [...new Set(v.filter((id) => typeof id === 'string' && id))];
-        return ids.length ? ids : null;
-      }
-      return null;
+      const ids = cleanIds(v);
+      return ids.length ? ids : null;
     };
-    const writeSaved = (val) => {
+    const writeLocal = (val) => {
       if (!storeKey) return;
       if (val == null) {
         try { localStorage.removeItem(storeKey); } catch (_) {}
@@ -49,10 +49,76 @@ W.phoneapps = {
         store.set(storeKey, val);
       }
     };
+    const fromConfig = cleanIds(o.selected);
+    const initialSelected = Array.isArray(o.selected) ? (fromConfig.length ? fromConfig : null) : readLocal();
+
+    // Sequential save queue to sync phone edits with the agent's config without racing on cfgVersion.
+    const syncQueue = [];
+    let syncing = false;
+    const mirrorToCfg = (nextList, clearOnly) => {
+      o.selected = nextList;
+      if (clearOnly) o.only = '';
+      if (PREVIEW || !page?.id || !w?.id) return;
+      const saved = (cfg.pages || []).find((p) => p.id === page.id)?.widgets?.find((x) => x.id === w.id);
+      if (saved) {
+        saved.options = { ...(saved.options || {}), selected: nextList, ...(clearOnly ? { only: '' } : {}) };
+        store.set('cfg', cfg);
+      }
+    };
+    const flushSync = async () => {
+      if (syncing || !syncQueue.length) return;
+      syncing = true;
+      try {
+        while (syncQueue.length) {
+          const item = syncQueue.shift();
+          if (!canSync()) {
+            writeLocal(selected);
+            continue;
+          }
+          try {
+            const mark = configMark();
+            const base = '/widget/' + encodeURIComponent(page.id) + '/' + encodeURIComponent(w.id) + '/apps';
+            const qs = item.op === 'clear'
+              ? '?op=clear&version=' + encodeURIComponent(cfgVersion)
+              : '?op=toggle&id=' + encodeURIComponent(item.id) + '&on=' + item.on + '&version=' + encodeURIComponent(cfgVersion);
+            const r = await api(base + qs, 'POST', 8000);
+            const nextList = Array.isArray(r?.selected) ? r.selected : (Array.isArray(selected) ? selected : []);
+            writeLocal(null);
+            if (!configReadSince(mark)) {
+              mirrorToCfg(nextList, item.op === 'clear');
+              localWriteStored(r?.version);
+            } else {
+              await loadConfig();
+            }
+          } catch (e) {
+            if (e && e.status === 409) {
+              syncQueue.length = 0;
+              await loadConfig();
+            } else {
+              // Offline or older agent without /apps endpoint: keep the user's choice locally on this device.
+              writeLocal(selected);
+            }
+          }
+        }
+      } finally {
+        syncing = false;
+      }
+    };
+    const persistChange = (ops) => {
+      const nextList = Array.isArray(selected) ? [...selected] : [];
+      const cleared = ops.some((x) => x.op === 'clear');
+      mirrorToCfg(nextList, cleared);
+      if (!canSync()) {
+        writeLocal(selected);
+        return;
+      }
+      for (const op of ops) syncQueue.push(op);
+      flushSync();
+    };
 
     // allApps: full list from the device (null until ready); apps: currently displayed list (filtered or all when editing)
-    let allApps = null, apps = null, selected = readSaved(), editing = false;
-    let picked = new Set(), editPinned = new Set();
+    let allApps = null, apps = null, selected = initialSelected, editing = false;
+    let picked = new Set(), editPinned = new Set(), seededFromOnly = false;
     let raw = '', q = '', busy = null, armed = null, armTimer = 0, destroyed = false, shown = '';
     // id -> { key, el, img, name, fold }: tiles are built once per app and reused, so a search, a tap or a refresh with
     // the same apps changes classes and order only and does not fetch the icons again
@@ -162,10 +228,13 @@ W.phoneapps = {
       haptic();
       disarm();
       editing = next;
+      seededFromOnly = false;
       if (editing) {
         if (Array.isArray(selected)) picked = new Set(selected);
-        else if (selected !== '*' && only.length && allApps) picked = new Set(allApps.filter((a) => rank(a) >= 0).map((a) => a.id));
-        else picked = new Set();
+        else if (selected !== '*' && only.length && allApps) {
+          picked = new Set(allApps.filter((a) => rank(a) >= 0).map((a) => a.id));
+          seededFromOnly = picked.size > 0;
+        } else picked = new Set();
         editPinned = new Set(picked);
       } else {
         editPinned = new Set();
@@ -185,8 +254,9 @@ W.phoneapps = {
     resetBtn.addEventListener('click', () => {
       haptic();
       picked.clear();
+      seededFromOnly = false;
       selected = only.length ? '*' : null;
-      writeSaved(selected);
+      persistChange([{ op: 'clear' }]);
       updateEditUI();
       mark();
     });
@@ -207,10 +277,21 @@ W.phoneapps = {
       el.addEventListener('click', () => {
         if (editing) {
           haptic();
-          if (picked.has(a.id)) picked.delete(a.id);
+          const wasOn = picked.has(a.id);
+          if (wasOn) picked.delete(a.id);
           else picked.add(a.id);
+          const ops = [];
+          if (seededFromOnly) {
+            seededFromOnly = false;
+            for (const id of picked) ops.push({ op: 'toggle', id, on: true });
+            if (!ops.length) ops.push({ op: 'clear' });
+          } else if (!picked.size && only.length) {
+            ops.push({ op: 'clear' });
+          } else {
+            ops.push({ op: 'toggle', id: a.id, on: !wasOn });
+          }
           selected = picked.size ? [...picked] : (only.length ? '*' : null);
-          writeSaved(selected);
+          persistChange(ops);
           updateEditUI();
           mark();
           return;

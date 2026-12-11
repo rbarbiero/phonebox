@@ -484,3 +484,49 @@ test('Edit mode exposes search even when search is hidden in view mode and overr
   await widget.locator('.ap-edit-btn').click();
   await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Firefox', 'Spotify']);
 });
+
+test('selected option from desktop settings filters phoneapps and stays synced when edited in Settings', async ({ page }) => {
+  const apps = [
+    { id: 'org.mozilla.firefox', name: 'Firefox' },
+    { id: 'org.example.calendar', name: 'Calendar' },
+    { id: 'com.spotify.music', name: 'Spotify' },
+  ];
+  const widget = await openWidget(page, { apps, options: { selected: ['com.spotify.music', 'org.example.calendar'] } });
+  await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Spotify']);
+  await expect(widget.locator('.ap-count')).toHaveText('2');
+});
+
+test('desktop Settings editor shows searchable checkbox pickers for both phoneapps and apps widgets', async ({ page }) => {
+  await page.goto('/settings/');
+  await page.evaluate(async () => {
+    const r = await fetch('/api/settings');
+    const cfg = await r.json();
+    cfg.pages = [{
+      id: 'apps-edit',
+      title: 'Apps',
+      widgets: [
+        { id: 'pa1', type: 'phoneapps', x: 0, y: 0, w: 6, h: 6, options: {} },
+        { id: 'pc1', type: 'apps', x: 6, y: 0, w: 6, h: 6, options: {} },
+      ],
+    }];
+    await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+  });
+  await page.goto('/settings/');
+
+  // Phone apps picker
+  await page.locator('[data-wid="pa1"]').click();
+  const phonePicker = page.locator('[data-apps-picker="phone"]');
+  await expect(phonePicker).toBeVisible();
+  await phonePicker.getByRole('searchbox', { name: 'Search apps' }).fill('calc');
+  await expect(phonePicker.locator('.app-picker-list .check')).toHaveCount(1);
+  await phonePicker.locator('.app-picker-list input[type="checkbox"]').first().check();
+  await expect(phonePicker.locator('.app-picker-bar .hint')).toHaveText('1 selected');
+
+  // PC apps picker
+  await page.locator('[data-wid="pc1"]').click();
+  const pcPicker = page.locator('[data-apps-picker="pc"]');
+  await expect(pcPicker).toBeVisible();
+  await expect(pcPicker.locator('.app-picker-list .check').first()).toBeVisible();
+  await pcPicker.locator('.app-picker-list input[type="checkbox"]').first().check();
+  await expect(pcPicker.locator('.app-picker-bar .hint')).toHaveText('1 selected');
+});

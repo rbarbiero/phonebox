@@ -950,6 +950,32 @@
       store.set('pb-demo-version', cfgVersion() + 1);
       return json({ version: cfgVersion() });
     }
+    if (path.startsWith('/api/widget/') && path.endsWith('/apps') && method === 'POST') {
+      const parts = path.split('/');
+      const c = await config();
+      const pg = (c.pages || []).find((p) => p.id === decodeURIComponent(parts[3]));
+      const w = pg && (pg.widgets || []).find((x) => x.id === decodeURIComponent(parts[4]));
+      if (!w || (w.type !== 'phoneapps' && w.type !== 'apps')) return json({ error: 'option not allowed' }, 400);
+      if (!/^\d+$/.test(q.get('version') || '')) return json({ error: 'version is missing' }, 400);
+      if (+q.get('version') !== cfgVersion()) return json({ error: 'changed' }, 409);
+      const op = q.get('op') || 'toggle';
+      let list = Array.isArray(w.options?.selected) ? w.options.selected.filter((x) => typeof x === 'string' && x) : [];
+      if (op === 'clear') {
+        list = [];
+        w.options = { ...(w.options || {}), selected: list, ...(w.type === 'phoneapps' ? { only: '' } : {}) };
+      } else if (op === 'toggle') {
+        const id = q.get('id') || '';
+        if (!id) return json({ error: 'invalid app id' }, 400);
+        list = list.filter((x) => x !== id);
+        if (q.get('on') !== 'false') list.push(id);
+        w.options = { ...(w.options || {}), selected: list };
+      } else {
+        return json({ error: 'op must be toggle or clear' }, 400);
+      }
+      store.set('pb-demo-config', c);
+      store.set('pb-demo-version', cfgVersion() + 1);
+      return json({ version: cfgVersion(), selected: list });
+    }
     if ((path === '/api/volume' || path === '/api/media/volume') && method === 'POST') {
       // the agent answers with the new volume state (AudioSnapshot); the demo player has no mixer session of its own,
       // so Now Playing's volume row falls back to the computer's volume, as on a PC whose player has none
@@ -1475,6 +1501,14 @@
       if (!feedsCanOpen(await config())) return json({ error: 'Opening articles is off: turn on "Open articles on the PC" in the News feeds widget\'s settings' }, 400);
       return DEMO_FEEDS().some((i) => i.id === q.get('id') && i.openable) ? json({ ok: true }) : json({ error: 'That headline is no longer in the list' }, 400);
     }
+    if (path === '/api/phone/apps' && method === 'GET') {
+      return json({
+        device: 'demo-phone',
+        devices: [{ id: 'demo-phone', name: 'UMIDIGI BISON', count: DEMO_PHONE_APPS.length }],
+        apps: DEMO_PHONE_APPS,
+      });
+    }
+    if (path === '/api/phone/apps/sync' && method === 'POST') return json({ count: DEMO_PHONE_APPS.length });
     if (path === '/api/apps') { const c = await config(); return json({ supported: true, canOpen: widgets(c).some((w) => w.type === 'apps'), apps: DEMO_APPS }); }
     if (path === '/api/apps/open' && method === 'POST') {
       if (!widgets(await config()).some((w) => w.type === 'apps')) return json({ error: 'Add an All apps widget to a page to open apps from the phone' }, 400);
@@ -1780,14 +1814,16 @@
     }
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
 
+  const DEMO_PHONE_APPS = ['Browser', 'Calculator', 'Calendar', 'Camera', 'Clock', 'Contacts', 'Files', 'Gallery', 'Maps',
+    'Messages', 'Music', 'Notes', 'Phone', 'Recorder', 'Settings', 'Weather'].map((name) => ({ id: 'com.example.' + name.toLowerCase(), name }));
+
   // A pretend Android bridge for phone-only widgets.
   if (!window.Android && document.currentScript.dataset.panel !== undefined)
     window.Android = { battery: () => JSON.stringify({ level: 82, plugged: true, temp: 29.5 }), transport: () => 'usb', version: () => VERSION,
       is24Hour: () => !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12,
-      haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {},
+      haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {}, syncPhoneApps() {},
       // the Apps (this device) widget: made-up apps without icons (the widget shows their first letters); opening does nothing
-      phoneApps: () => JSON.stringify(['Browser', 'Calculator', 'Calendar', 'Camera', 'Clock', 'Contacts', 'Files', 'Gallery', 'Maps',
-        'Messages', 'Music', 'Notes', 'Phone', 'Recorder', 'Settings', 'Weather'].map((name) => ({ id: 'com.example.' + name.toLowerCase(), name }))),
+      phoneApps: () => JSON.stringify(DEMO_PHONE_APPS),
       launchApp: () => true };
 
   // Served by tools/demo-server.py: webhooks sent to that server with curl arrive here. Each tab applies them itself.

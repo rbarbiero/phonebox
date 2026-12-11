@@ -2205,16 +2205,16 @@ W.apps = {
   create(box, { o, page, w }) {
     const pinned = String(o.pinned || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     const confirm = o.confirm !== false; // first tap selects, a second tap within a few seconds opens
+    const cleanIds = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && id))] : []);
     const storeKey = PREVIEW ? null
       : `pb-apps-only:${encodeURIComponent(page && page.id != null ? String(page.id) : '')}:${encodeURIComponent(w && w.id != null ? String(w.id) : (w ? `${w.x ?? 0},${w.y ?? 0}` : ''))}`;
-    const readSaved = () => {
+    const canSync = () => !PREVIEW && !!page?.id && !!w?.id && !String(w.id).includes(':') && cfgVersion != null;
+    const readLocal = () => {
       if (!storeKey) return null;
-      const v = store.get(storeKey, null);
-      if (!Array.isArray(v)) return null;
-      const ids = [...new Set(v.filter((id) => typeof id === 'string' && id))];
+      const ids = cleanIds(store.get(storeKey, null));
       return ids.length ? ids : null;
     };
-    const writeSaved = (val) => {
+    const writeLocal = (val) => {
       if (!storeKey) return;
       if (!val || !val.length) {
         try { localStorage.removeItem(storeKey); } catch (_) {}
@@ -2223,8 +2223,63 @@ W.apps = {
       }
     };
 
+    const fromConfig = cleanIds(o.selected);
     let data = null, q = '', busy = null, armed = null, armTimer = 0, lastKey = '';
-    let selected = readSaved(), editing = false, picked = new Set(), editPinned = new Set();
+    let selected = Array.isArray(o.selected) ? (fromConfig.length ? fromConfig : null) : readLocal(), editing = false, picked = new Set(), editPinned = new Set();
+
+    const syncQueue = [];
+    let syncing = false;
+    const mirrorToCfg = (nextList) => {
+      o.selected = nextList;
+      if (PREVIEW || !page?.id || !w?.id) return;
+      const saved = (cfg.pages || []).find((p) => p.id === page.id)?.widgets?.find((x) => x.id === w.id);
+      if (saved) {
+        saved.options = { ...(saved.options || {}), selected: nextList };
+        store.set('cfg', cfg);
+      }
+    };
+    const flushSync = async () => {
+      if (syncing || !syncQueue.length) return;
+      syncing = true;
+      try {
+        while (syncQueue.length) {
+          const item = syncQueue.shift();
+          if (!canSync()) { writeLocal(selected); continue; }
+          try {
+            const mark = configMark();
+            const base = '/widget/' + encodeURIComponent(page.id) + '/' + encodeURIComponent(w.id) + '/apps';
+            const qs = item.op === 'clear'
+              ? '?op=clear&version=' + encodeURIComponent(cfgVersion)
+              : '?op=toggle&id=' + encodeURIComponent(item.id) + '&on=' + item.on + '&version=' + encodeURIComponent(cfgVersion);
+            const r = await api(base + qs, 'POST', 8000);
+            const nextList = Array.isArray(r?.selected) ? r.selected : (selected || []);
+            writeLocal(null);
+            if (!configReadSince(mark)) {
+              mirrorToCfg(nextList);
+              localWriteStored(r?.version);
+            } else {
+              await loadConfig();
+            }
+          } catch (e) {
+            if (e && e.status === 409) {
+              syncQueue.length = 0;
+              await loadConfig();
+            } else {
+              writeLocal(selected);
+            }
+          }
+        }
+      } finally {
+        syncing = false;
+      }
+    };
+    const persistChange = (op) => {
+      mirrorToCfg(selected ? [...selected] : []);
+      if (!canSync()) { writeLocal(selected); return; }
+      syncQueue.push(op);
+      flushSync();
+    };
+
     const disarm = () => { clearTimeout(armTimer); if (armed) { armed = null; render(true); } };
 
     const titleText = h('span', 'ap-title-text', o.title || en('Apps'));
@@ -2300,7 +2355,7 @@ W.apps = {
       haptic();
       picked.clear();
       selected = null;
-      writeSaved(null);
+      persistChange({ op: 'clear' });
       updateEditUI();
       syncPickedTiles();
     });
@@ -2350,10 +2405,11 @@ W.apps = {
       btn.addEventListener('click', () => {
         if (editing) {
           haptic();
-          if (picked.has(a.id)) picked.delete(a.id);
+          const wasOn = picked.has(a.id);
+          if (wasOn) picked.delete(a.id);
           else picked.add(a.id);
           selected = picked.size ? [...picked] : null;
-          writeSaved(selected);
+          persistChange({ op: 'toggle', id: a.id, on: !wasOn });
           updateEditUI();
           syncPickedTiles();
           return;

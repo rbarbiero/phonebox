@@ -46,6 +46,7 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
     private val running = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
     @Volatile private var snapshot: String? = null
+    @Volatile private var syncPayload: String? = null
     @Volatile private var snapshotAt = 0L
     @Volatile private var stale = true
     @Volatile private var askedAt = 0L
@@ -57,6 +58,16 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
         watchPackages()
         if (stale || snapshot == null || SystemClock.elapsedRealtime() - snapshotAt > MAX_AGE_MS) refresh()
         return snapshot ?: "null"
+    }
+
+    /** Minimal [{id, name}] JSON for syncing the app picker to the desktop agent, or null until first read. */
+    fun syncJson(): String? = syncPayload
+
+    /** Start reading the app list in the background if it has not been read yet (or is stale). */
+    fun ensureLoaded() {
+        askedAt = SystemClock.elapsedRealtime()
+        watchPackages()
+        if (stale || snapshot == null || SystemClock.elapsedRealtime() - snapshotAt > MAX_AGE_MS) refresh()
     }
 
     /**
@@ -154,6 +165,7 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
     private fun failed() {
         if (snapshot != null) return
         snapshot = "[]"
+        syncPayload = "[]"
         snapshotAt = SystemClock.elapsedRealtime()
         if (!closed.get()) onChange()
     }
@@ -178,6 +190,8 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
             val label = runCatching { info.loadLabel(pm)?.toString()?.trim() }.getOrNull().orEmpty().ifEmpty { pkg }
             JSONObject().put("id", pkg).put("name", label).apply { versions[pkg]?.let { put("iconVersion", it) } }
         }.sortedWith { a, b -> a.getString("name").compareTo(b.getString("name"), ignoreCase = true) }
+        val namesOnly = apps.map { JSONObject().put("id", it.getString("id")).put("name", it.getString("name")) }
+        syncPayload = JSONArray(namesOnly).toString()
         return JSONArray(apps).toString()
     }
 

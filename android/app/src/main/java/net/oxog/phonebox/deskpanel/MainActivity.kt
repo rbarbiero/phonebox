@@ -150,9 +150,42 @@ class MainActivity : Activity(), SensorEventListener {
 
     /** The phone's own apps, icons and restricted launcher entry point; made when a widget first asks for the list. */
     private val phoneAppsLazy = lazy {
-        PhoneApps(this) { runOnUiThread { if (!destroyed) web.evaluateJavascript("window.dispatchEvent(new Event('phoneapps'))", null) } }
+        PhoneApps(this) {
+            pushPhoneAppsToAgent()
+            runOnUiThread { if (!destroyed) web.evaluateJavascript("window.dispatchEvent(new Event('phoneapps'))", null) }
+        }
     }
     private val phoneApps by phoneAppsLazy
+    private val phoneAppsSync = Executors.newSingleThreadExecutor { r -> Thread(r, "phone-apps-sync").apply { isDaemon = true } }
+    @Volatile private var lastSyncedApps: String? = null
+    @Volatile private var lastSyncedRoute: AgentLink.Route = AgentLink.Route.NONE
+    @Volatile private var lastSyncedPc: String? = null
+
+    /** Sends the phone's [{id, name}] app list to the agent's in-memory catalog so the desktop Settings editor can show a picker. */
+    private fun pushPhoneAppsToAgent(force: Boolean = false) {
+        if (destroyed) return
+        val payload = livePhoneApps()?.syncJson() ?: return
+        try {
+            phoneAppsSync.execute {
+                if (destroyed) return@execute
+                val route = link.route
+                val pcId = link.activePc()?.id
+                if (!force && payload == lastSyncedApps && route != AgentLink.Route.NONE && route == lastSyncedRoute && pcId == lastSyncedPc) return@execute
+                val reply = try {
+                    link.request("POST", "/api/phone/apps/sync", payload.toByteArray(Charsets.UTF_8), "application/json", 8000)
+                } catch (_: Exception) { return@execute }
+                try {
+                    if (reply.code in 200..299) {
+                        lastSyncedApps = payload
+                        lastSyncedRoute = link.route
+                        lastSyncedPc = link.activePc()?.id
+                    }
+                } finally {
+                    runCatching { reply.body.close() }
+                }
+            }
+        } catch (_: RejectedExecutionException) {}
+    }
 
     /** The app's own update over the paired link (#1274); made when the panel's update notice is first tapped. */
     private val appUpdateLazy = lazy {
@@ -929,6 +962,8 @@ class MainActivity : Activity(), SensorEventListener {
         web.evaluateJavascript("window.onAppPause && window.onAppPause(false)", null) // the panel catches up at once
         link.searchesAutomatically = true // the automatic Wi-Fi search runs from here only, while the panel is on screen
         stream.start()
+        livePhoneApps()?.ensureLoaded()
+        pushPhoneAppsToAgent(force = true)
         // the phone's own music for the Now playing widget: told about every change while the panel is on screen, and
         // handed what is playing now (the page also asks once when it starts)
         PhoneMediaMonitor.onChange = { json -> pushPhoneMedia(json) }
@@ -990,6 +1025,7 @@ class MainActivity : Activity(), SensorEventListener {
         dictation.cancel(0)
         if (haVoiceTtsLazy.isInitialized()) haVoiceTts.destroy()
         if (phoneAppsLazy.isInitialized()) phoneApps.close()
+        phoneAppsSync.shutdownNow()
         if (appUpdateLazy.isInitialized()) { AppUpdate.onState = null; appUpdateLazy.value.close() }
         sensors?.unregisterListener(this)
         sensorHandler.removeCallbacks(lightFlush)
@@ -1569,6 +1605,14 @@ class MainActivity : Activity(), SensorEventListener {
         /** Start a launcher app by its package name only; [PhoneApps.launch] checks it against a fresh launcher query. */
         @JavascriptInterface
         fun launchApp(key: String, pkg: String): Boolean = ok(key) && livePhoneApps()?.launch(pkg) == true
+
+        /** Sync the phone's launchable app names/ids to the connected agent so the Settings page can display a picker. */
+        @JavascriptInterface
+        fun syncPhoneApps(key: String) {
+            if (!ok(key)) return
+            livePhoneApps()?.ensureLoaded()
+            pushPhoneAppsToAgent(force = true)
+        }
 
         /**
          * The status line's update notice on a phone not on USB (#1274): gets the newer app from the agent and hands it

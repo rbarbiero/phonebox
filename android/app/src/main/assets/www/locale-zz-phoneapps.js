@@ -22,7 +22,12 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Done",
       "phoneapps.showAll": "Show all",
       "phoneapps.selected": "{n} selected",
-      "phoneapps.pickHint": "Tap apps to show (none = all)"
+      "phoneapps.pickHint": "Tap apps to show (none = all)",
+      "phoneapps.search": "Search apps",
+      "phoneapps.webAll": "Showing all apps",
+      "phoneapps.webNoPhone": "Open PhoneBox on your phone while connected to load its apps.",
+      "phoneapps.webPcUnsupported": "The computer apps list is available on macOS and Linux.",
+      "phoneapps.webEmpty": "No apps found"
     }
   },
   "tr": {
@@ -33,10 +38,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Bitti",
       "phoneapps.showAll": "Tümünü göster",
       "phoneapps.selected": "{n} seçildi",
-      "phoneapps.pickHint": "Gösterilecek uygulamalara dokunun (yok = tümü)"
+      "phoneapps.pickHint": "Gösterilecek uygulamalara dokunun (yok = tümü)",
+      "phoneapps.search": "Uygulama ara",
+      "phoneapps.webAll": "Tüm uygulamalar gösteriliyor",
+      "phoneapps.webNoPhone": "Uygulamalarını yüklemek için bağlıyken telefonunuzda PhoneBox’ı açın.",
+      "phoneapps.webPcUnsupported": "Bilgisayar uygulamaları listesi macOS ve Linux’ta kullanılabilir.",
+      "phoneapps.webEmpty": "Uygulama bulunamadı"
     },
     "catalog": {
       "Apps (this device)": "Uygulamalar (bu cihaz)",
+      "Selected apps (empty = all)": "Seçili uygulamalar (boş = tümü)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Gösterilecek uygulamalar, adıyla veya adının bir kısmıyla, virgülle ayrılmış (boş = tümü)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Bu cihazdaki başlatılabilir uygulamalar, aramayla; açmak için birine dokunun. Liste ve simgeler cihazdan gelir ve cihazda kalır.",
       "Apps": "Uygulamalar",
@@ -51,10 +62,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Fertig",
       "phoneapps.showAll": "Alle anzeigen",
       "phoneapps.selected": "{n} ausgewählt",
-      "phoneapps.pickHint": "Apps zum Anzeigen antippen (keine = alle)"
+      "phoneapps.pickHint": "Apps zum Anzeigen antippen (keine = alle)",
+      "phoneapps.search": "Apps suchen",
+      "phoneapps.webAll": "Alle Apps werden angezeigt",
+      "phoneapps.webNoPhone": "Öffne PhoneBox auf dem verbundenen Smartphone, um seine Apps zu laden.",
+      "phoneapps.webPcUnsupported": "Die Computer-App-Liste ist unter macOS und Linux verfügbar.",
+      "phoneapps.webEmpty": "Keine Apps gefunden"
     },
     "catalog": {
       "Apps (this device)": "Apps (dieses Gerät)",
+      "Selected apps (empty = all)": "Ausgewählte Apps (leer = alle)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Anzuzeigende Apps, nach Name oder einem Teil davon, durch Kommas getrennt (leer = alle)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Startbare Apps auf diesem Gerät, mit Suche; tippe auf eine, um sie zu öffnen. Liste und Symbole kommen vom Gerät und bleiben dort.",
       "Apps": "Apps",
@@ -69,10 +86,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Terminé",
       "phoneapps.showAll": "Tout afficher",
       "phoneapps.selected": "{n} sélectionnée(s)",
-      "phoneapps.pickHint": "Touchez les apps à afficher (aucune = toutes)"
+      "phoneapps.pickHint": "Touchez les apps à afficher (aucune = toutes)",
+      "phoneapps.search": "Rechercher des apps",
+      "phoneapps.webAll": "Toutes les applications sont affichées",
+      "phoneapps.webNoPhone": "Ouvrez PhoneBox sur le téléphone connecté pour charger ses applications.",
+      "phoneapps.webPcUnsupported": "La liste des applications de l’ordinateur est disponible sur macOS et Linux.",
+      "phoneapps.webEmpty": "Aucune application trouvée"
     },
     "catalog": {
       "Apps (this device)": "Applications (cet appareil)",
+      "Selected apps (empty = all)": "Applications sélectionnées (vide = toutes)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Applications à afficher, par nom ou partie du nom, séparées par des virgules (vide = toutes)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Les applications lançables de cet appareil, avec recherche ; touchez-en une pour l’ouvrir. La liste et les icônes viennent de l’appareil et y restent.",
       "Apps": "Applications",
@@ -87,10 +110,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Listo",
       "phoneapps.showAll": "Mostrar todas",
       "phoneapps.selected": "{n} seleccionada(s)",
-      "phoneapps.pickHint": "Toca las apps que mostrar (ninguna = todas)"
+      "phoneapps.pickHint": "Toca las apps que mostrar (ninguna = todas)",
+      "phoneapps.search": "Buscar apps",
+      "phoneapps.webAll": "Mostrando todas las aplicaciones",
+      "phoneapps.webNoPhone": "Abre PhoneBox en tu teléfono conectado para cargar sus aplicaciones.",
+      "phoneapps.webPcUnsupported": "La lista de aplicaciones del ordenador está disponible en macOS y Linux.",
+      "phoneapps.webEmpty": "No se encontraron aplicaciones"
     },
     "catalog": {
       "Apps (this device)": "Aplicaciones (este dispositivo)",
+      "Selected apps (empty = all)": "Aplicaciones seleccionadas (vacío = todas)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Apps que mostrar, por nombre o parte de él, separadas por comas (vacío = todas)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Las aplicaciones que se pueden abrir en este dispositivo, con búsqueda; toca una para abrirla. La lista y los iconos vienen del dispositivo y se quedan en él.",
       "Apps": "Aplicaciones",
@@ -105,10 +134,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Fine",
       "phoneapps.showAll": "Mostra tutte",
       "phoneapps.selected": "{n} selezionate",
-      "phoneapps.pickHint": "Tocca le app da mostrare (nessuna = tutte)"
+      "phoneapps.pickHint": "Tocca le app da mostrare (nessuna = tutte)",
+      "phoneapps.search": "Cerca app",
+      "phoneapps.webAll": "Tutte le app visualizzate",
+      "phoneapps.webNoPhone": "Apri PhoneBox sul telefono connesso per caricare le sue app.",
+      "phoneapps.webPcUnsupported": "L’elenco delle app del computer è disponibile su macOS e Linux.",
+      "phoneapps.webEmpty": "Nessuna app trovata"
     },
     "catalog": {
       "Apps (this device)": "App (questo dispositivo)",
+      "Selected apps (empty = all)": "App selezionate (vuoto = tutte)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "App da mostrare, per nome o parte di esso, separate da virgole (vuoto = tutte)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Le app avviabili di questo dispositivo, con ricerca; tocca un’app per aprirla. L’elenco e le icone vengono dal dispositivo e restano lì.",
       "Apps": "App",
@@ -123,10 +158,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Concluir",
       "phoneapps.showAll": "Mostrar todas",
       "phoneapps.selected": "{n} selecionada(s)",
-      "phoneapps.pickHint": "Toque nas aplicações a mostrar (nenhuma = todas)"
+      "phoneapps.pickHint": "Toque nas aplicações a mostrar (nenhuma = todas)",
+      "phoneapps.search": "Pesquisar aplicações",
+      "phoneapps.webAll": "A mostrar todas as aplicações",
+      "phoneapps.webNoPhone": "Abra o PhoneBox no telemóvel ligado para carregar as respetivas aplicações.",
+      "phoneapps.webPcUnsupported": "A lista de aplicações do computador está disponível no macOS e Linux.",
+      "phoneapps.webEmpty": "Nenhuma aplicação encontrada"
     },
     "catalog": {
       "Apps (this device)": "Aplicações (este dispositivo)",
+      "Selected apps (empty = all)": "Aplicações selecionadas (vazio = todas)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Aplicações a mostrar, pelo nome ou parte dele, separadas por vírgulas (vazio = todas)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "As aplicações que se podem abrir neste dispositivo, com pesquisa; toque numa para a abrir. A lista e os ícones vêm do dispositivo e ficam nele.",
       "Apps": "Aplicações",
@@ -141,10 +182,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Concluir",
       "phoneapps.showAll": "Mostrar todos",
       "phoneapps.selected": "{n} selecionado(s)",
-      "phoneapps.pickHint": "Toque nos apps para exibir (nenhum = todos)"
+      "phoneapps.pickHint": "Toque nos apps para exibir (nenhum = todos)",
+      "phoneapps.search": "Buscar apps",
+      "phoneapps.webAll": "Mostrando todos os apps",
+      "phoneapps.webNoPhone": "Abra o PhoneBox no celular conectado para carregar os apps dele.",
+      "phoneapps.webPcUnsupported": "A lista de apps do computador está disponível no macOS e no Linux.",
+      "phoneapps.webEmpty": "Nenhum app encontrado"
     },
     "catalog": {
       "Apps (this device)": "Apps (este dispositivo)",
+      "Selected apps (empty = all)": "Apps selecionados (vazio = todos)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Apps a mostrar, pelo nome ou parte dele, separados por vírgulas (vazio = todos)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Os apps que podem ser abertos neste dispositivo, com busca; toque em um para abri-lo. A lista e os ícones vêm do dispositivo e ficam nele.",
       "Apps": "Apps",
@@ -159,10 +206,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Gata",
       "phoneapps.showAll": "Arată toate",
       "phoneapps.selected": "{n} selectate",
-      "phoneapps.pickHint": "Atinge aplicațiile de afișat (niciuna = toate)"
+      "phoneapps.pickHint": "Atinge aplicațiile de afișat (niciuna = toate)",
+      "phoneapps.search": "Caută aplicații",
+      "phoneapps.webAll": "Se afișează toate aplicațiile",
+      "phoneapps.webNoPhone": "Deschide PhoneBox pe telefonul conectat pentru a-i încărca aplicațiile.",
+      "phoneapps.webPcUnsupported": "Lista aplicațiilor computerului este disponibilă pe macOS și Linux.",
+      "phoneapps.webEmpty": "Nicio aplicație găsită"
     },
     "catalog": {
       "Apps (this device)": "Aplicații (acest dispozitiv)",
+      "Selected apps (empty = all)": "Aplicații selectate (gol = toate)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Aplicații de afișat, după nume sau o parte din el, separate prin virgule (gol = toate)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Aplicațiile care pot fi pornite pe acest dispozitiv, cu căutare; atinge una ca s-o deschizi. Lista și pictogramele vin de pe dispozitiv și rămân pe el.",
       "Apps": "Aplicații",
@@ -177,10 +230,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Gereed",
       "phoneapps.showAll": "Alles tonen",
       "phoneapps.selected": "{n} geselecteerd",
-      "phoneapps.pickHint": "Tik op apps om te tonen (geen = alle)"
+      "phoneapps.pickHint": "Tik op apps om te tonen (geen = alle)",
+      "phoneapps.search": "Apps zoeken",
+      "phoneapps.webAll": "Alle apps worden getoond",
+      "phoneapps.webNoPhone": "Open PhoneBox op je verbonden telefoon om de apps ervan te laden.",
+      "phoneapps.webPcUnsupported": "De lijst met computerapps is beschikbaar op macOS en Linux.",
+      "phoneapps.webEmpty": "Geen apps gevonden"
     },
     "catalog": {
       "Apps (this device)": "Apps (dit apparaat)",
+      "Selected apps (empty = all)": "Geselecteerde apps (leeg = alle)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Te tonen apps, op naam of een deel ervan, gescheiden door komma's (leeg = alle)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "De apps op dit apparaat die je kunt starten, met zoeken; tik op een app om hem te openen. De lijst en de pictogrammen komen van het apparaat en blijven daar.",
       "Apps": "Apps",
@@ -195,10 +254,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Gotowe",
       "phoneapps.showAll": "Pokaż wszystkie",
       "phoneapps.selected": "Wybrano: {n}",
-      "phoneapps.pickHint": "Dotknij aplikacji do pokazania (brak = wszystkie)"
+      "phoneapps.pickHint": "Dotknij aplikacji do pokazania (brak = wszystkie)",
+      "phoneapps.search": "Szukaj aplikacji",
+      "phoneapps.webAll": "Wyświetlane są wszystkie aplikacje",
+      "phoneapps.webNoPhone": "Otwórz PhoneBox na połączonym telefonie, aby załadować jego aplikacje.",
+      "phoneapps.webPcUnsupported": "Lista aplikacji komputera jest dostępna w systemach macOS i Linux.",
+      "phoneapps.webEmpty": "Nie znaleziono aplikacji"
     },
     "catalog": {
       "Apps (this device)": "Aplikacje (to urządzenie)",
+      "Selected apps (empty = all)": "Wybrane aplikacje (puste = wszystkie)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Aplikacje do pokazania, według nazwy lub jej części, rozdzielone przecinkami (puste = wszystkie)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Aplikacje, które można uruchomić na tym urządzeniu, z wyszukiwaniem; dotknij jednej, aby ją otworzyć. Lista i ikony pochodzą z urządzenia i na nim zostają.",
       "Apps": "Aplikacje",
@@ -213,10 +278,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Готово",
       "phoneapps.showAll": "Показать все",
       "phoneapps.selected": "Выбрано: {n}",
-      "phoneapps.pickHint": "Выберите приложения для показа (ни одного = все)"
+      "phoneapps.pickHint": "Выберите приложения для показа (ни одного = все)",
+      "phoneapps.search": "Поиск приложений",
+      "phoneapps.webAll": "Показаны все приложения",
+      "phoneapps.webNoPhone": "Откройте PhoneBox на подключённом телефоне, чтобы загрузить его приложения.",
+      "phoneapps.webPcUnsupported": "Список приложений компьютера доступен в macOS и Linux.",
+      "phoneapps.webEmpty": "Приложения не найдены"
     },
     "catalog": {
       "Apps (this device)": "Приложения (это устройство)",
+      "Selected apps (empty = all)": "Выбранные приложения (пусто = все)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Какие приложения показывать, по названию или его части, через запятую (пусто = все)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Приложения этого устройства, которые можно запустить, с поиском; нажмите на приложение, чтобы открыть его. Список и значки берутся с устройства и остаются на нём.",
       "Apps": "Приложения",
@@ -231,10 +302,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Τέλος",
       "phoneapps.showAll": "Εμφάνιση όλων",
       "phoneapps.selected": "Επιλεγμένες: {n}",
-      "phoneapps.pickHint": "Πάτα εφαρμογές για εμφάνιση (καμία = όλες)"
+      "phoneapps.pickHint": "Πάτα εφαρμογές για εμφάνιση (καμία = όλες)",
+      "phoneapps.search": "Αναζήτηση εφαρμογών",
+      "phoneapps.webAll": "Εμφανίζονται όλες οι εφαρμογές",
+      "phoneapps.webNoPhone": "Άνοιξε το PhoneBox στο συνδεδεμένο τηλέφωνο για να φορτωθούν οι εφαρμογές του.",
+      "phoneapps.webPcUnsupported": "Η λίστα εφαρμογών του υπολογιστή είναι διαθέσιμη σε macOS και Linux.",
+      "phoneapps.webEmpty": "Δεν βρέθηκαν εφαρμογές"
     },
     "catalog": {
       "Apps (this device)": "Εφαρμογές (αυτή η συσκευή)",
+      "Selected apps (empty = all)": "Επιλεγμένες εφαρμογές (κενό = όλες)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Εφαρμογές προς εμφάνιση, με το όνομα ή μέρος του, χωρισμένες με κόμματα (κενό = όλες)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Οι εφαρμογές αυτής της συσκευής που ανοίγουν, με αναζήτηση· πάτα μία για να ανοίξει. Η λίστα και τα εικονίδια έρχονται από τη συσκευή και μένουν σε αυτή.",
       "Apps": "Εφαρμογές",
@@ -249,10 +326,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Xong",
       "phoneapps.showAll": "Hiện tất cả",
       "phoneapps.selected": "Đã chọn {n}",
-      "phoneapps.pickHint": "Chạm vào ứng dụng cần hiện (không chọn = tất cả)"
+      "phoneapps.pickHint": "Chạm vào ứng dụng cần hiện (không chọn = tất cả)",
+      "phoneapps.search": "Tìm ứng dụng",
+      "phoneapps.webAll": "Đang hiện tất cả ứng dụng",
+      "phoneapps.webNoPhone": "Hãy mở PhoneBox trên điện thoại đang kết nối để tải danh sách ứng dụng.",
+      "phoneapps.webPcUnsupported": "Danh sách ứng dụng máy tính chỉ hỗ trợ trên macOS và Linux.",
+      "phoneapps.webEmpty": "Không tìm thấy ứng dụng nào"
     },
     "catalog": {
       "Apps (this device)": "Ứng dụng (thiết bị này)",
+      "Selected apps (empty = all)": "Ứng dụng đã chọn (để trống = tất cả)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Ứng dụng cần hiện, theo tên hoặc một phần tên, phân cách bằng dấu phẩy (để trống = tất cả)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Các ứng dụng có thể mở trên thiết bị này, có tìm kiếm; chạm vào một ứng dụng để mở. Danh sách và biểu tượng lấy từ thiết bị và ở lại trên thiết bị.",
       "Apps": "Ứng dụng",
@@ -267,10 +350,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "完成",
       "phoneapps.showAll": "显示全部",
       "phoneapps.selected": "已选 {n} 个",
-      "phoneapps.pickHint": "点按要显示的应用（不选 = 全部）"
+      "phoneapps.pickHint": "点按要显示的应用（不选 = 全部）",
+      "phoneapps.search": "搜索应用",
+      "phoneapps.webAll": "显示全部应用",
+      "phoneapps.webNoPhone": "请在已连接的手机上打开 PhoneBox 以加载其应用列表。",
+      "phoneapps.webPcUnsupported": "电脑应用列表仅支持 macOS 和 Linux。",
+      "phoneapps.webEmpty": "未找到应用"
     },
     "catalog": {
       "Apps (this device)": "应用（本设备）",
+      "Selected apps (empty = all)": "已选应用（留空 = 全部）",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "要显示的应用，按名称或名称的一部分，用逗号分隔（留空 = 全部）",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "此设备上可启动的应用，可搜索；点按即可打开。列表和图标来自设备，并且只保留在设备上。",
       "Apps": "应用",
@@ -285,10 +374,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "完了",
       "phoneapps.showAll": "すべて表示",
       "phoneapps.selected": "{n} 件選択中",
-      "phoneapps.pickHint": "表示するアプリをタップ（未選択 = すべて）"
+      "phoneapps.pickHint": "表示するアプリをタップ（未選択 = すべて）",
+      "phoneapps.search": "アプリを検索",
+      "phoneapps.webAll": "すべてのアプリを表示中",
+      "phoneapps.webNoPhone": "アプリを読み込むには、接続中のスマートフォンで PhoneBox を開いてください。",
+      "phoneapps.webPcUnsupported": "コンピューターのアプリ一覧は macOS と Linux で利用できます。",
+      "phoneapps.webEmpty": "アプリが見つかりません"
     },
     "catalog": {
       "Apps (this device)": "アプリ（このデバイス）",
+      "Selected apps (empty = all)": "選択したアプリ（空欄 = すべて）",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "表示するアプリ（名前またはその一部、カンマ区切り。空欄 = すべて）",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "このデバイスで起動できるアプリ（検索付き）。タップすると開きます。一覧とアイコンはデバイスから取得し、デバイスの外には出ません。",
       "Apps": "アプリ",
@@ -303,10 +398,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "완료",
       "phoneapps.showAll": "모두 표시",
       "phoneapps.selected": "{n}개 선택됨",
-      "phoneapps.pickHint": "표시할 앱을 탭하세요 (선택 없음 = 모두)"
+      "phoneapps.pickHint": "표시할 앱을 탭하세요 (선택 없음 = 모두)",
+      "phoneapps.search": "앱 검색",
+      "phoneapps.webAll": "모든 앱 표시 중",
+      "phoneapps.webNoPhone": "앱 목록을 불러오려면 연결된 휴대전화에서 PhoneBox를 여세요.",
+      "phoneapps.webPcUnsupported": "컴퓨터 앱 목록은 macOS와 Linux에서 사용할 수 있습니다.",
+      "phoneapps.webEmpty": "앱을 찾을 수 없습니다"
     },
     "catalog": {
       "Apps (this device)": "앱 (이 기기)",
+      "Selected apps (empty = all)": "선택한 앱 (비우면 = 모두)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "표시할 앱, 이름 또는 이름의 일부, 쉼표로 구분 (비우면 = 모두)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "이 기기에서 실행할 수 있는 앱, 검색 가능; 탭하면 열립니다. 목록과 아이콘은 기기에서 가져오며 기기 밖으로 나가지 않습니다.",
       "Apps": "앱",
@@ -321,10 +422,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Selesai",
       "phoneapps.showAll": "Tampilkan semua",
       "phoneapps.selected": "{n} dipilih",
-      "phoneapps.pickHint": "Ketuk aplikasi untuk ditampilkan (kosong = semua)"
+      "phoneapps.pickHint": "Ketuk aplikasi untuk ditampilkan (kosong = semua)",
+      "phoneapps.search": "Cari aplikasi",
+      "phoneapps.webAll": "Menampilkan semua aplikasi",
+      "phoneapps.webNoPhone": "Buka PhoneBox di ponsel yang terhubung untuk memuat daftar aplikasinya.",
+      "phoneapps.webPcUnsupported": "Daftar aplikasi komputer tersedia di macOS dan Linux.",
+      "phoneapps.webEmpty": "Tidak ada aplikasi ditemukan"
     },
     "catalog": {
       "Apps (this device)": "Aplikasi (perangkat ini)",
+      "Selected apps (empty = all)": "Aplikasi terpilih (kosong = semua)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Aplikasi yang ditampilkan, menurut nama atau sebagiannya, dipisahkan koma (kosong = semua)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Aplikasi yang bisa dibuka di perangkat ini, dengan pencarian; ketuk salah satu untuk membukanya. Daftar dan ikonnya berasal dari perangkat dan tetap di sana.",
       "Apps": "Aplikasi",
@@ -339,10 +446,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "เสร็จสิ้น",
       "phoneapps.showAll": "แสดงทั้งหมด",
       "phoneapps.selected": "เลือกแล้ว {n}",
-      "phoneapps.pickHint": "แตะแอปที่ต้องการแสดง (ไม่เลือก = ทั้งหมด)"
+      "phoneapps.pickHint": "แตะแอปที่ต้องการแสดง (ไม่เลือก = ทั้งหมด)",
+      "phoneapps.search": "ค้นหาแอป",
+      "phoneapps.webAll": "กำลังแสดงแอปทั้งหมด",
+      "phoneapps.webNoPhone": "เปิด PhoneBox บนโทรศัพท์ที่เชื่อมต่ออยู่เพื่อโหลดรายการแอป",
+      "phoneapps.webPcUnsupported": "รายการแอปของคอมพิวเตอร์ใช้งานได้บน macOS และ Linux",
+      "phoneapps.webEmpty": "ไม่พบแอป"
     },
     "catalog": {
       "Apps (this device)": "แอป (อุปกรณ์นี้)",
+      "Selected apps (empty = all)": "แอปที่เลือก (เว้นว่าง = ทั้งหมด)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "แอปที่จะแสดง ตามชื่อหรือบางส่วนของชื่อ คั่นด้วยจุลภาค (เว้นว่าง = ทั้งหมด)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "แอปที่เปิดได้บนอุปกรณ์นี้ พร้อมการค้นหา แตะแอปเพื่อเปิด รายการและไอคอนมาจากอุปกรณ์และอยู่บนอุปกรณ์เท่านั้น",
       "Apps": "แอป",
@@ -357,10 +470,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Готово",
       "phoneapps.showAll": "Показати всі",
       "phoneapps.selected": "Вибрано: {n}",
-      "phoneapps.pickHint": "Торкніться застосунків для показу (жодного = усі)"
+      "phoneapps.pickHint": "Торкніться застосунків для показу (жодного = усі)",
+      "phoneapps.search": "Пошук застосунків",
+      "phoneapps.webAll": "Показано всі застосунки",
+      "phoneapps.webNoPhone": "Відкрийте PhoneBox на підключеному телефоні, щоб завантажити його застосунки.",
+      "phoneapps.webPcUnsupported": "Список застосунків комп’ютера доступний у macOS та Linux.",
+      "phoneapps.webEmpty": "Застосунків не знайдено"
     },
     "catalog": {
       "Apps (this device)": "Застосунки (цей пристрій)",
+      "Selected apps (empty = all)": "Вибрані застосунки (порожньо = усі)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Які застосунки показувати, за назвою або її частиною, через кому (порожньо = усі)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Застосунки цього пристрою, які можна запустити, з пошуком; торкніться одного, щоб відкрити. Список і значки беруться з пристрою і залишаються на ньому.",
       "Apps": "Застосунки",
@@ -375,10 +494,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "पूर्ण",
       "phoneapps.showAll": "सभी दिखाएं",
       "phoneapps.selected": "{n} चुने गए",
-      "phoneapps.pickHint": "दिखाने के लिए ऐप चुनें (कोई नहीं = सभी)"
+      "phoneapps.pickHint": "दिखाने के लिए ऐप चुनें (कोई नहीं = सभी)",
+      "phoneapps.search": "ऐप खोजें",
+      "phoneapps.webAll": "सभी ऐप दिख रहे हैं",
+      "phoneapps.webNoPhone": "ऐप सूची लोड करने के लिए कनेक्टेड फ़ोन पर PhoneBox खोलें।",
+      "phoneapps.webPcUnsupported": "कंप्यूटर ऐप सूची macOS और Linux पर उपलब्ध है।",
+      "phoneapps.webEmpty": "कोई ऐप नहीं मिला"
     },
     "catalog": {
       "Apps (this device)": "ऐप (यह डिवाइस)",
+      "Selected apps (empty = all)": "चुने गए ऐप (खाली = सभी)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "दिखाने के लिए ऐप, नाम या उसके हिस्से से, अल्पविराम से अलग (खाली = सभी)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "इस डिवाइस के खोले जा सकने वाले ऐप, खोज के साथ; किसी ऐप को खोलने के लिए उस पर टैप करें। सूची और आइकन डिवाइस से आते हैं और डिवाइस पर ही रहते हैं।",
       "Apps": "ऐप",
@@ -393,10 +518,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "Hotovo",
       "phoneapps.showAll": "Zobrazit vše",
       "phoneapps.selected": "Vybráno: {n}",
-      "phoneapps.pickHint": "Klepněte na aplikace k zobrazení (žádné = všechny)"
+      "phoneapps.pickHint": "Klepněte na aplikace k zobrazení (žádné = všechny)",
+      "phoneapps.search": "Hledat aplikace",
+      "phoneapps.webAll": "Zobrazují se všechny aplikace",
+      "phoneapps.webNoPhone": "Otevřete PhoneBox na připojeném telefonu pro načtení jeho aplikací.",
+      "phoneapps.webPcUnsupported": "Seznam aplikací počítače je dostupný v macOS a Linuxu.",
+      "phoneapps.webEmpty": "Nebyly nalezeny žádné aplikace"
     },
     "catalog": {
       "Apps (this device)": "Aplikace (toto zařízení)",
+      "Selected apps (empty = all)": "Vybrané aplikace (prázdné = všechny)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "Aplikace k zobrazení, podle názvu nebo jeho části, oddělené čárkami (prázdné = všechny)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "Aplikace tohoto zařízení, které lze spustit, s vyhledáváním; klepnutím aplikaci otevřete. Seznam a ikony pocházejí ze zařízení a zůstávají v něm.",
       "Apps": "Aplikace",
@@ -411,10 +542,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "تم",
       "phoneapps.showAll": "عرض الكل",
       "phoneapps.selected": "تم تحديد {n}",
-      "phoneapps.pickHint": "المس التطبيقات المراد عرضها (بدون تحديد = الكل)"
+      "phoneapps.pickHint": "المس التطبيقات المراد عرضها (بدون تحديد = الكل)",
+      "phoneapps.search": "ابحث في التطبيقات",
+      "phoneapps.webAll": "عرض جميع التطبيقات",
+      "phoneapps.webNoPhone": "افتح PhoneBox على الهاتف المتصل لتحميل تطبيقاته.",
+      "phoneapps.webPcUnsupported": "قائمة تطبيقات الكمبيوتر متاحة على macOS وLinux.",
+      "phoneapps.webEmpty": "لم يتم العثور على تطبيقات"
     },
     "catalog": {
       "Apps (this device)": "التطبيقات (هذا الجهاز)",
+      "Selected apps (empty = all)": "التطبيقات المحددة (فارغ = الكل)",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "التطبيقات المراد عرضها، بالاسم أو جزء منه، مفصولة بفواصل (فارغ = الكل)",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "التطبيقات التي يمكن تشغيلها على هذا الجهاز، مع البحث؛ المس أحدها لفتحه. القائمة والأيقونات تأتي من الجهاز وتبقى عليه.",
       "Apps": "التطبيقات",
@@ -429,10 +566,16 @@ window.PhoneBoxLocaleData = Object.assign(pbPhoneAppsMerge(window.PhoneBoxLocale
       "phoneapps.done": "完成",
       "phoneapps.showAll": "顯示全部",
       "phoneapps.selected": "已選 {n} 個",
-      "phoneapps.pickHint": "輕觸要顯示的應用程式（未選 = 全部）"
+      "phoneapps.pickHint": "輕觸要顯示的應用程式（未選 = 全部）",
+      "phoneapps.search": "搜尋應用程式",
+      "phoneapps.webAll": "顯示全部應用程式",
+      "phoneapps.webNoPhone": "請在已連線的手機上開啟 PhoneBox 以載入其應用程式清單。",
+      "phoneapps.webPcUnsupported": "電腦應用程式清單僅支援 macOS 與 Linux。",
+      "phoneapps.webEmpty": "找不到應用程式"
     },
     "catalog": {
       "Apps (this device)": "應用程式（本裝置）",
+      "Selected apps (empty = all)": "已選應用程式（留空 = 全部）",
       "Apps to show, by name or part of it, separated by commas (empty = all)": "要顯示的 App，依名稱或名稱的一部分，以逗號分隔（留空 = 全部）",
       "Launchable apps on this device, with search; tap one to open it. The list and icons come from the device and stay on it.": "此裝置上可啟動的應用程式，可搜尋；輕觸即可開啟。清單和圖示來自裝置，並且只保留在裝置上。",
       "Apps": "應用程式",

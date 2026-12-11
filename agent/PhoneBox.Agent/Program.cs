@@ -101,6 +101,7 @@ builder.Services.AddSingleton(endpoint);
 builder.Services.AddSingleton(usb);
 builder.Services.AddSingleton<AudioControl>();
 builder.Services.AddSingleton<AppCatalog>();
+builder.Services.AddSingleton<PhoneAppCatalog>();
 builder.Services.AddSingleton(_ => new ShortcutIconUploads(Path.Combine(configDir, "icons")));
 builder.Services.AddSingleton(_ => new SoundUploads(Path.Combine(configDir, "sounds")));
 builder.Services.AddSingleton(_ => new WallpaperStore(configDir));
@@ -658,6 +659,23 @@ app.MapPost("/api/widget/{pageId}/{widgetId}/checklist", (string pageId, string 
     return r.Status switch
     {
         200 => Results.Ok(new { version = r.Version, items = r.Items }),
+        404 => Results.NotFound(new { error = r.Error }),
+        409 => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status409Conflict),
+        _ => Results.BadRequest(new { error = r.Error }),
+    };
+});
+
+// Another narrow write: the selected apps shown by a phoneapps or apps widget (AppSelectionEdit).
+// Query string only, like note, discord-favorite and checklist above.
+app.MapPost("/api/widget/{pageId}/{widgetId}/apps", (string pageId, string widgetId, string? op, string? id, bool? on, string? version, ConfigStore cfg) =>
+{
+    if (!long.TryParse(version, NumberStyles.Integer, CultureInfo.InvariantCulture, out var expected))
+        return Results.BadRequest(new { error = "version is missing" });
+    AppSelectionEdit.Result r;
+    lock (IconCommit) r = AppSelectionEdit.Apply(cfg, pageId, widgetId, op, id, on ?? true, expected);
+    return r.Status switch
+    {
+        200 => Results.Ok(new { version = r.Version, selected = r.Selected }),
         404 => Results.NotFound(new { error = r.Error }),
         409 => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status409Conflict),
         _ => Results.BadRequest(new { error = r.Error }),
@@ -1293,6 +1311,45 @@ app.MapPost("/api/phone/battery", (HttpRequest request, int level, bool plugged,
     ChargeGuard.Report(level, plugged, temp, source, usb);
     PhoneRegistry.SetViewport(request.Headers["X-PhoneBox-Device"].ToString(), viewWidth, viewHeight);
     return Results.Ok();
+});
+// Phone apps catalog for the local Settings picker: the Android app posts its launchable app names/ids in memory only,
+// and the local Settings page reads them from GET /api/phone/apps (which stays local-only, not on Lan.AllowedOverLan).
+app.MapPost("/api/phone/apps/sync", async (HttpContext ctx, PhoneAppCatalog catalog, CancellationToken ct) =>
+{
+    var limit = ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+    if (limit is { IsReadOnly: false }) limit.MaxRequestBodySize = PhoneAppCatalog.MaxBodyBytes;
+    if (ctx.Request.ContentLength is > PhoneAppCatalog.MaxBodyBytes) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    List<PhoneAppCatalog.PhoneAppEntry>? apps;
+    try
+    {
+        apps = await ctx.Request.ReadFromJsonAsync<List<PhoneAppCatalog.PhoneAppEntry>>(new JsonSerializerOptions(JsonSerializerDefaults.Web), ct);
+    }
+    catch (JsonException) { return Results.BadRequest(new { error = "invalid json" }); }
+    catch (BadHttpRequestException) { return Results.StatusCode(StatusCodes.Status413PayloadTooLarge); }
+    var count = catalog.Update(ctx.Request.Headers["X-PhoneBox-Device"].ToString(), apps);
+    return Results.Ok(new { count });
+});
+app.MapGet("/api/phone/apps", (string? device, PhoneAppCatalog catalog, ConfigStore cfg) =>
+{
+    var seen = PhoneRegistry.All().DistinctBy(p => p.Id, StringComparer.Ordinal).ToDictionary(p => p.Id, p => p, StringComparer.Ordinal);
+    var saved = (cfg.Get().Phones ?? []).Where(p => !string.IsNullOrWhiteSpace(p.Id))
+        .DistinctBy(p => p.Id, StringComparer.Ordinal)
+        .ToDictionary(p => p.Id, p => p.Name, StringComparer.Ordinal);
+    var active = catalog.Get(device);
+    var devices = catalog.Devices().Select(d => new
+    {
+        id = d.DeviceId,
+        name = saved.TryGetValue(d.DeviceId, out var custom) && !string.IsNullOrWhiteSpace(custom)
+            ? custom
+            : seen.TryGetValue(d.DeviceId, out var s) ? s.Model : d.DeviceId,
+        count = d.Apps.Count,
+    });
+    return Results.Json(new
+    {
+        device = active?.DeviceId,
+        devices,
+        apps = (active?.Apps ?? []).Select(a => new { id = a.Id, name = a.Name }),
+    });
 });
 app.MapGet("/api/charge", (ChargeGuard guard) => Results.Json(guard.Status()));
 app.MapPost("/api/charge/test", async (string action, ChargeGuard guard, ConfigStore cfg) =>
