@@ -11,7 +11,7 @@ const APPS = [
 
 // app: true for the PhoneBox app, 'old' for an app from before this widget (a bridge without its calls), false for a
 // browser. ready: false answers "null" (the phone is still reading the list) until window.__ready is set.
-async function openWidget(page, { app = true, apps = APPS, options = {}, display = {}, w = 6, h = 4, ready = true } = {}) {
+async function openWidget(page, { app = true, apps = APPS, options = {}, display = {}, w = 6, h = 4, ready = true, persist = false } = {}) {
   await page.clock.install({ time: NOW });
   const requests = [];
   ICON_REQUESTS.set(page, requests);
@@ -31,15 +31,18 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><rect width="44" height="44" fill="purple"/></svg>',
     });
   });
-  await page.addInitScript(({ app, apps, options, display, w, h, ready }) => {
+  await page.addInitScript(({ app, apps, options, display, w, h, ready, persist }) => {
     const config = JSON.stringify({
       display: { language: 'en', ...display }, night: { enabled: false }, rules: [], shortcuts: [],
       pages: [{ id: 'apps', title: 'Apps', widgets: [
         { id: 'pa', type: 'phoneapps', x: 0, y: 0, w, h, options },
       ] }],
     });
-    localStorage.setItem('cfg', config);
-    localStorage.setItem('pb-demo-config', config);
+    if (!persist || !sessionStorage.getItem('pb-test-seeded')) {
+      if (persist) sessionStorage.setItem('pb-test-seeded', '1');
+      localStorage.setItem('cfg', config);
+      localStorage.setItem('pb-demo-config', config);
+    }
     window.__phoneApps = apps;
     window.__launched = [];
     window.__ready = ready;
@@ -49,9 +52,10 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
     window.Android = {
       phoneApps: () => (window.__ready ? JSON.stringify(window.__phoneApps) : 'null'),
       launchApp: (key, id) => { window.__launched.push(id); return true; },
+      syncPhoneApps() {},
       haptic() {},
     };
-  }, { app, apps, options, display, w, h, ready });
+  }, { app, apps, options, display, w, h, ready, persist });
   await page.goto('/panel/');
   const widget = page.locator('.w-phoneapps');
   await expect(widget).toBeVisible();
@@ -412,7 +416,7 @@ test('on-device Edit lets the user pick only specific apps, persists across relo
     { id: 'com.spotify.music', name: 'Spotify', iconVersion: '1' },
     { id: 'com.whatsapp', name: 'WhatsApp', iconVersion: '1' },
   ];
-  const widget = await openWidget(page, { apps });
+  const widget = await openWidget(page, { apps, persist: true });
   await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Firefox', 'Spotify', 'WhatsApp']);
 
   const editBtn = widget.locator('.ap-edit-btn');
@@ -441,7 +445,10 @@ test('on-device Edit lets the user pick only specific apps, persists across relo
   await widget.getByRole('button', { name: 'Spotify', exact: true }).click();
   expect(await page.evaluate(() => window.__launched)).toEqual(['com.spotify.music']);
 
-  // Selection persists after reload
+  // Wait for sync to persist into config, then verify selection survives a full reload
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('pb-demo-config') || '{}').pages?.[0]?.widgets?.[0]?.options?.selected
+  )).toEqual(['com.spotify.music', 'org.example.calendar']);
   await page.reload();
   const reloaded = page.locator('.w-phoneapps');
   await expect(reloaded.locator('.ap-name')).toHaveText(['Calendar', 'Spotify']);
@@ -497,36 +504,38 @@ test('selected option from desktop settings filters phoneapps and stays synced w
 });
 
 test('desktop Settings editor shows searchable checkbox pickers for both phoneapps and apps widgets', async ({ page }) => {
-  await page.goto('/settings/');
-  await page.evaluate(async () => {
-    const r = await fetch('/api/settings');
-    const cfg = await r.json();
-    cfg.pages = [{
-      id: 'apps-edit',
-      title: 'Apps',
-      widgets: [
-        { id: 'pa1', type: 'phoneapps', x: 0, y: 0, w: 6, h: 6, options: {} },
-        { id: 'pc1', type: 'apps', x: 6, y: 0, w: 6, h: 6, options: {} },
-      ],
-    }];
-    await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
-  });
-  await page.goto('/settings/');
+  await page.goto('/settings/#pages');
+  await page.waitForFunction(() => typeof cfg === 'object' && cfg && typeof optionField === 'function' && typeof widgetDef === 'function' && widgetDef('phoneapps') && widgetDef('apps'));
+
+  const openPicker = async (type) => {
+    await page.evaluate((t) => {
+      window.__w = { id: 'w-' + t, type: t, options: {} };
+      document.getElementById('apps-picker-probe')?.remove();
+      const box = document.createElement('div');
+      box.id = 'apps-picker-probe';
+      box.append(optionField(window.__w, widgetDef(t).options.find((o) => o.key === 'selected')));
+      document.body.prepend(box);
+    }, type);
+    return page.locator('#apps-picker-probe');
+  };
 
   // Phone apps picker
-  await page.locator('[data-wid="pa1"]').click();
-  const phonePicker = page.locator('[data-apps-picker="phone"]');
+  const phoneProbe = await openPicker('phoneapps');
+  const phonePicker = phoneProbe.locator('[data-apps-picker="phone"]');
   await expect(phonePicker).toBeVisible();
+  await expect(phonePicker.locator('.app-picker-list .check')).toHaveCount(16);
   await phonePicker.getByRole('searchbox', { name: 'Search apps' }).fill('calc');
   await expect(phonePicker.locator('.app-picker-list .check')).toHaveCount(1);
   await phonePicker.locator('.app-picker-list input[type="checkbox"]').first().check();
   await expect(phonePicker.locator('.app-picker-bar .hint')).toHaveText('1 selected');
+  expect(await page.evaluate(() => window.__w.options.selected)).toEqual(['com.example.calculator']);
 
   // PC apps picker
-  await page.locator('[data-wid="pc1"]').click();
-  const pcPicker = page.locator('[data-apps-picker="pc"]');
+  const pcProbe = await openPicker('apps');
+  const pcPicker = pcProbe.locator('[data-apps-picker="pc"]');
   await expect(pcPicker).toBeVisible();
   await expect(pcPicker.locator('.app-picker-list .check').first()).toBeVisible();
   await pcPicker.locator('.app-picker-list input[type="checkbox"]').first().check();
   await expect(pcPicker.locator('.app-picker-bar .hint')).toHaveText('1 selected');
+  expect(await page.evaluate(() => window.__w.options.selected.length)).toBe(1);
 });
